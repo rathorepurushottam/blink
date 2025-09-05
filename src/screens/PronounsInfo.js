@@ -52,7 +52,7 @@ const PronounsInfo = ({ route }) => {
           pronouns: selected,
         })
       );
-      dispatch(createProfile({ pronouns: selected }, 'editProfile'));
+      dispatch(createProfile({ pronouns: selected }, "editProfile"));
     } else {
       dispatch(
         setLocalProfile({
@@ -70,53 +70,64 @@ const PronounsInfo = ({ route }) => {
         contentContainerStyle={{ justifyContent: "space-between" }}
       >
         <View style={{ marginTop: 30 }}>
+          {isFrom !== "editProfile" && (
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                width: "100%",
+              }}
+            >
+              <ProgressBar currentStep={11} totalSteps={19} isSkip={false} />
 
-
-        {isFrom !== "editProfile" && (
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
-          <ProgressBar currentStep={11} totalSteps={19} isSkip={false}/>
-            
               <AppText
                 style={{ color: "#666666" }}
                 onPress={() => NavigationService.navigate(GENDER_INFO_SCREEN)}
               >
                 Skip
               </AppText>
-            
-          </View>
+            </View>
           )}
-          <View style={{ width: "100%", marginTop: 30, justifyContent: "space-between", gap: 8 }}>
-          <AppText type={TWENTY_FIVE} color={BLACKOPACITY} weight={Poppins_REGULAR}>
-          What are your pronouns?
-          </AppText>
-          
+          <View
+            style={{
+              width: "100%",
+              marginTop: 30,
+              justifyContent: "space-between",
+              gap: 8,
+            }}
+          >
+            <AppText
+              type={TWENTY_FIVE}
+              color={BLACKOPACITY}
+              weight={Poppins_REGULAR}
+            >
+              What are your pronouns?
+            </AppText>
           </View>
 
           <View style={styles.card}>
-            <View
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
               }}
+              onPress={() => setSelected("He/Him")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 He/Him
               </AppText>
-              <RadioButton
-                label="He/Him"
-                value="He/Him"
-                selected={selected}
-                onPress={setSelected}
-              />
-            </View>
-            <View
+              <RadioButton label="He/Him" value="He/Him" selected={selected} />
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginTop: 10,
               }}
+              onPress={() => setSelected("She/Her")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 She/Her
@@ -125,16 +136,16 @@ const PronounsInfo = ({ route }) => {
                 label="She/Her"
                 value="She/Her"
                 selected={selected}
-                onPress={setSelected}
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginTop: 10,
               }}
+              onPress={() => setSelected("He/They")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 He/They
@@ -143,16 +154,16 @@ const PronounsInfo = ({ route }) => {
                 label="He/They"
                 value="He/They"
                 selected={selected}
-                onPress={setSelected}
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginTop: 10,
               }}
+              onPress={() => setSelected("She/They")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 She/They
@@ -161,16 +172,16 @@ const PronounsInfo = ({ route }) => {
                 label="She/They"
                 value="She/They"
                 selected={selected}
-                onPress={setSelected}
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginTop: 10,
               }}
+              onPress={() => setSelected("Perfer to Self-describe")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Perfer to Self-describe
@@ -179,16 +190,16 @@ const PronounsInfo = ({ route }) => {
                 label="Perfer to Self-describe"
                 value="Perfer to Self-describe"
                 selected={selected}
-                onPress={setSelected}
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginTop: 10,
               }}
+              onPress={() => setSelected("Perfer not to say")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Perfer not to say
@@ -197,12 +208,15 @@ const PronounsInfo = ({ route }) => {
                 label="Perfer not to say"
                 value="Perfer not to say"
                 selected={selected}
-                onPress={setSelected}
               />
-            </View>
+            </TouchableOpacity>
           </View>
-          
-          <AppText style={{ color: "#666666"}} weight={Poppins_LIGHT} type={THIRTEEN}>
+
+          <AppText
+            style={{ color: "#666666" }}
+            weight={Poppins_LIGHT}
+            type={THIRTEEN}
+          >
             This detail will appear on your public profile.
           </AppText>
         </View>
@@ -238,24 +252,23 @@ const PronounsInfo = ({ route }) => {
             />
           </TouchableOpacity>
 
-            <TouchableOpacity
-              style={{
-                width: 50,
-                height: 50,
-                backgroundColor: colors.white,
-                borderRadius: 50,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-              onPress={handleSubmit}
-            >
-              <FastImage
-                source={backIcons}
-                resizeMode="contain"
-                style={{ width: 20, height: 20 }}
-              />
-            </TouchableOpacity>
-          
+          <TouchableOpacity
+            style={{
+              width: 50,
+              height: 50,
+              backgroundColor: colors.white,
+              borderRadius: 50,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+            onPress={handleSubmit}
+          >
+            <FastImage
+              source={backIcons}
+              resizeMode="contain"
+              style={{ width: 20, height: 20 }}
+            />
+          </TouchableOpacity>
         </View>
       </KeyBoardAware>
     </AppSafeAreaView>
@@ -272,6 +285,6 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
     borderRadius: 15,
     marginTop: 20,
-    marginBottom: 15
+    marginBottom: 15,
   },
 });

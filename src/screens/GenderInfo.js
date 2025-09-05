@@ -114,12 +114,13 @@ const GenderInfo = ({ route }) => {
           </View>
 
           <View style={styles.card}>
-            <View
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
               }}
+              onPress={() => setSelected("female")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Female
@@ -128,16 +129,17 @@ const GenderInfo = ({ route }) => {
                 label="Female"
                 value="female"
                 selected={selected}
-                onPress={setSelected}
+                
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginTop: 10,
               }}
+              onPress={() => setSelected('male')}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Male
@@ -146,16 +148,17 @@ const GenderInfo = ({ route }) => {
                 label="Male"
                 value="male"
                 selected={selected}
-                onPress={setSelected}
+                
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginTop: 10,
               }}
+              onPress={() => setSelected('Non-binary')}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Non-binary
@@ -164,16 +167,17 @@ const GenderInfo = ({ route }) => {
                 label="Non-binary"
                 value="Non-binary"
                 selected={selected}
-                onPress={setSelected}
+                
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginTop: 10,
               }}
+              onPress={() => setSelected("Trans Woman")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Trans Woman
@@ -182,16 +186,17 @@ const GenderInfo = ({ route }) => {
                 label="Trans Woman"
                 value="Trans Woman"
                 selected={selected}
-                onPress={setSelected}
+               
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginTop: 10,
               }}
+              onPress={() => setSelected("Trans Man")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Trans Man
@@ -200,16 +205,17 @@ const GenderInfo = ({ route }) => {
                 label="Trans Man"
                 value="Trans Man"
                 selected={selected}
-                onPress={setSelected}
+               
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginTop: 10,
               }}
+              onPress={() => setSelected("Perfer to Self-describe")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Perfer to Self-describe
@@ -218,16 +224,17 @@ const GenderInfo = ({ route }) => {
                 label="Perfer to Self-describe"
                 value="Perfer to Self-describe"
                 selected={selected}
-                onPress={setSelected}
+               
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginTop: 10,
               }}
+              onPress={() => setSelected("Perfer not to say")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Perfer not to say
@@ -236,9 +243,9 @@ const GenderInfo = ({ route }) => {
                 label="Perfer not to say"
                 value="Perfer not to say"
                 selected={selected}
-                onPress={setSelected}
+                
               />
-            </View>
+            </TouchableOpacity>
           </View>
 
           <AppText

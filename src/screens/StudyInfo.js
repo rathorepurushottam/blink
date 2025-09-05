@@ -86,7 +86,11 @@ const StudyInfo = ({route}) => {
             containerStyle={{ borderWidth: 1, borderColor: "#F1F1F1" }}
             mainContainer={{width: "100%", marginBottom: 20, marginTop: 10}}
             value={collage}
-            onChangeText={(val) => setCollage(val)}
+            // onChangeText={(val) => setCollage(val)}
+            onChangeText={(text) => {
+              const filtered = text.replace(/[^a-zA-Z\s,]/g, "");
+              setCollage(filtered);
+            }}
 
           />
           

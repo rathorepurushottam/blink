@@ -22,14 +22,18 @@ import { backIcons } from "../helper/images";
 import NavigationService from "../navigation/NavigationService";
 import { useEffect, useState } from "react";
 import RadioButton from "../common/RadioButton";
-import { HOMETOWN_INFO_SCREEN, INTERESTED_GENDER_INFO_SCREEN, STUDY_INFO_SCREEN } from "../navigation/routes";
+import {
+  HOMETOWN_INFO_SCREEN,
+  INTERESTED_GENDER_INFO_SCREEN,
+  STUDY_INFO_SCREEN,
+} from "../navigation/routes";
 import { useDispatch, useSelector } from "react-redux";
 import KeyBoardAware from "../common/KeyBoardAware";
 import { setLocalProfile } from "../slices/authSlice";
 import { createProfile } from "../actions/profieActions";
 
-const ReligionInfo = ({route}) => {
-  const {isFrom = ''} = route?.params || {};
+const ReligionInfo = ({ route }) => {
+  const { isFrom = "" } = route?.params || {};
   const [selected, setSelected] = useState("Woman");
   const dispatch = useDispatch();
   const localProfile = useSelector((state) => state.auth.localProfile);
@@ -52,7 +56,7 @@ const ReligionInfo = ({route}) => {
           religion: selected,
         })
       );
-      dispatch(createProfile({ religion: selected}, 'editProfile'));
+      dispatch(createProfile({ religion: selected }, "editProfile"));
     } else {
       dispatch(
         setLocalProfile({
@@ -64,30 +68,30 @@ const ReligionInfo = ({route}) => {
     }
   };
 
-
   return (
     <AppSafeAreaView style={{ paddingHorizontal: 20 }}>
-      <KeyBoardAware contentContainerStyle={{justifyContent: "space-between"}}>
-      <View style={{marginTop: 30 }}>
-      {isFrom !== "editProfile" && (
-         <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "space-between",
-              width: "100%",
-            }}
-          >
-            <ProgressBar currentStep={15} totalSteps={19} isSkip={false} />
-           
+      <KeyBoardAware
+        contentContainerStyle={{ justifyContent: "space-between" }}
+      >
+        <View style={{ marginTop: 30 }}>
+          {isFrom !== "editProfile" && (
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                width: "100%",
+              }}
+            >
+              <ProgressBar currentStep={15} totalSteps={19} isSkip={false} />
+
               <AppText
                 style={{ color: "#666666" }}
                 onPress={() => NavigationService.navigate(HOMETOWN_INFO_SCREEN)}
               >
                 Skip
               </AppText>
-            
-          </View>
+            </View>
           )}
           <View
             style={{
@@ -102,180 +106,170 @@ const ReligionInfo = ({route}) => {
               color={BLACKOPACITY}
               weight={Poppins_REGULAR}
             >
-           Your religious affiliation
+              Your religious affiliation
             </AppText>
-        
           </View>
 
-        <View style={styles.card}>
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-            }}
-          >
-            <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
-            Christian
-            </AppText>
-            <RadioButton
-              label="Christian"
-              value="Christian"
-              selected={selected}
-              onPress={setSelected}
-            />
+          <View style={styles.card}>
+            <TouchableOpacity
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+              onPress={() => setSelected("Christian")}
+            >
+              <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
+                Christian
+              </AppText>
+              <RadioButton
+                label="Christian"
+                value="Christian"
+                selected={selected}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginTop: 10,
+              }}
+              onPress={() => setSelected("Muslim")}
+            >
+              <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
+                Muslim
+              </AppText>
+              <RadioButton label="Muslim" value="Muslim" selected={selected} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginTop: 10,
+              }}
+              onPress={() => setSelected("Jewish")}
+            >
+              <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
+                Jewish
+              </AppText>
+              <RadioButton label="Jewish" value="Jewish" selected={selected} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginTop: 10,
+              }}
+              onPress={() => setSelected("Hindu")}
+            >
+              <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
+                Hindu
+              </AppText>
+              <RadioButton label="Hindu" value="Hindu" selected={selected} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginTop: 10,
+              }}
+              onPress={() => setSelected("Buddhist")}
+            >
+              <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
+                Buddhist
+              </AppText>
+              <RadioButton
+                label="Buddhist"
+                value="Buddhist"
+                selected={selected}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginTop: 10,
+              }}
+              onPress={() => setSelected("Spiritual, but not religious")}
+            >
+              <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
+                Spiritual, but not religious
+              </AppText>
+              <RadioButton
+                label="Spiritual, but not religious"
+                value="Spiritual, but not religious"
+                selected={selected}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginTop: 10,
+              }}
+              onPress={() => setSelected("Agnostic")}
+            >
+              <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
+                Agnostic
+              </AppText>
+              <RadioButton
+                label="Agnostic"
+                value="Agnostic"
+                selected={selected}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginTop: 10,
+              }}
+              onPress={() => setSelected("Atheist")}
+            >
+              <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
+                Atheist
+              </AppText>
+              <RadioButton
+                label="Atheist"
+                value="Atheist"
+                selected={selected}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginTop: 10,
+              }}
+              onPress={() => setSelected("Perfer not to say")}
+            >
+              <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
+                Perfer not to say
+              </AppText>
+              <RadioButton
+                label="Perfer not to say"
+                value="Perfer not to say"
+                selected={selected}
+              />
+            </TouchableOpacity>
           </View>
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginTop: 10
-            }}
+          <AppText
+            style={{ color: "#666666" }}
+            weight={Poppins_LIGHT}
+            type={THIRTEEN}
           >
-            <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
-            Muslim
-            </AppText>
-            <RadioButton
-              label="Muslim"
-              value="Muslim"
-              selected={selected}
-              onPress={setSelected}
-            />
-          </View>
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginTop: 10
-            }}
-          >
-            <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
-            Jewish
-            </AppText>
-            <RadioButton
-              label="Jewish"
-              value="Jewish"
-              selected={selected}
-              onPress={setSelected}
-            />
-          </View>
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginTop: 10
-            }}
-          >
-            <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
-            Hindu
-            </AppText>
-            <RadioButton
-              label="Hindu"
-              value="Hindu"
-              selected={selected}
-              onPress={setSelected}
-            />
-          </View>
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginTop: 10
-            }}
-          >
-            <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
-            Buddhist
-            </AppText>
-            <RadioButton
-              label="Buddhist"
-              value="Buddhist"
-              selected={selected}
-              onPress={setSelected}
-            />
-          </View>
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginTop: 10
-            }}
-          >
-            <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
-            Spiritual, but not religious
-            </AppText>
-            <RadioButton
-              label="Spiritual, but not religious"
-              value="Spiritual, but not religious"
-              selected={selected}
-              onPress={setSelected}
-            />
-          </View>
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginTop: 10
-            }}
-          >
-            <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
-            Agnostic
-            </AppText>
-            <RadioButton
-              label="Agnostic"
-              value="Agnostic"
-              selected={selected}
-              onPress={setSelected}
-            />
-          </View>
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginTop: 10
-            }}
-          >
-            <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
-            Atheist
-            </AppText>
-            <RadioButton
-              label="Atheist"
-              value="Atheist"
-              selected={selected}
-              onPress={setSelected}
-            />
-          </View>
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginTop: 10
-            }}
-          >
-            <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
-            Perfer not to say
-            </AppText>
-            <RadioButton
-              label="Perfer not to say"
-              value="Perfer not to say"
-              selected={selected}
-              onPress={setSelected}
-            />
-          </View>
-        </View>
-        <AppText style={{ color: "#666666"}} weight={Poppins_LIGHT} type={THIRTEEN}>
             This detail will appear on your public profile.
           </AppText>
-        
-      </View>
-      <View
+        </View>
+        <View
           style={{
             flexDirection: "row",
             justifyContent: "space-between",
@@ -306,7 +300,7 @@ const ReligionInfo = ({route}) => {
               }}
             />
           </TouchableOpacity>
-          
+
           <TouchableOpacity
             style={{
               width: 50,
@@ -340,6 +334,6 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
     borderRadius: 15,
     marginTop: 20,
-    marginBottom: 15
+    marginBottom: 15,
   },
 });

@@ -225,7 +225,10 @@ export default function AddImagePrompt({ navigation }) {
             placeholder="Add a Location"
             placeholderTextColor="#999"
             value={location}
-            onChangeText={setLocation}
+            onChangeText={(text) => {
+              const filtered = text.replace(/[^a-zA-Z\s,]/g, "");
+              setLocation(filtered);
+            }}
           />
 
           {/* Caption Input */}

@@ -1,19 +1,12 @@
-import {
-  Alert,
-  PermissionsAndroid,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { Keyboard, TouchableOpacity, View } from "react-native";
 import AppSafeAreaView from "../common/AppSafeAreaView";
 import AppText, {
   BLACKOPACITY,
   Poppins_LIGHT,
   Poppins_REGULAR,
-  SEMI_BOLD,
   THIRTEEN,
   TWENTY_FIVE,
-  TWENTY_FOUR,
-  WHITE,
 } from "../common/AppText";
 import ProgressBar from "../common/ProgressBar";
 import { Input } from "../common/Input";
@@ -22,21 +15,14 @@ import { backIcons } from "../helper/images";
 import MapView, { Marker, UrlTile } from "react-native-maps";
 import NavigationService from "../navigation/NavigationService";
 import { colors } from "../theme/color";
-import {
-  POLITICAL_INFO_SCREEN,
-  PROFESSION_INFO_SCREEN,
-} from "../navigation/routes";
+import { PROFESSION_INFO_SCREEN } from "../navigation/routes";
 import { useDispatch, useSelector } from "react-redux";
 import Geolocation from "@react-native-community/geolocation";
-import { useEffect, useRef, useState } from "react";
 import KeyBoardAware from "../common/KeyBoardAware";
-import { setLocalProfile } from "../slices/authSlice";
+import { setLoading, setLocalProfile } from "../slices/authSlice";
 import { createProfile } from "../actions/profieActions";
-import {
-  toastAlert,
-  requestLocationPermission,
-  getLocationFast,
-} from "../helper/utility";
+import { toastAlert, getLocationFast } from "../helper/utility";
+import { SpinnerSecond } from "../common/SnipperSecond";
 
 const LocationInfo = ({ route }) => {
   const { isFrom = "" } = route?.params || {};
@@ -44,7 +30,10 @@ const LocationInfo = ({ route }) => {
   const isActiveRef = useRef(true);
   const localProfile = useSelector((state) => state.auth.localProfile);
   const userProfile = useSelector((state) => state.profile.userProfile);
+
+  const [isKeyboardVisible, setKeyboardVisible] = useState(false);
   const [location, setLocation] = useState("");
+  const [userEdited, setUserEdited] = useState(false);
   const [region, setRegion] = useState({
     latitude: 28.6139,
     longitude: 77.209,
@@ -55,86 +44,184 @@ const LocationInfo = ({ route }) => {
     latitude: 28.6139,
     longitude: 77.209,
   });
+  const [addressInfo, setAddressInfo] = useState({
+    address: "",
+    city: "",
+    state: "",
+    postalCode: "",
+    country: "",
+  });
 
+  // 🔹 Reverse Geocoding
+  const reverseGeocode = async (lat, lng) => {
+    try {
+      dispatch(setLoading(true));
+      const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`;
+      const res = await fetch(url, {
+        headers: {
+          Accept: "application/json",
+          "User-Agent": "blink-app/1.0",
+        },
+      });
+      const data = await res.json();
+      const addr = data?.address || {};
+      const city = addr.city || addr.town || addr.village || addr.hamlet || "";
+      const state = addr.state || "";
+      const postalCode = addr.postcode || "";
+      const country = addr.country || "";
+      const formattedAddress = [city, state, postalCode]
+        .filter(Boolean)
+        .join(", ");
 
-  useEffect(() => {
-    // Fetch location when page opens
-    getLocationFast((pos, isQuick) => {
-      const { latitude, longitude } = pos.coords;
-      console.log(latitude, longitude, "latitude, longitude");
-      setRegion((r) => ({ ...r, latitude, longitude }));
+      setAddressInfo({
+        address: formattedAddress,
+        city,
+        state,
+        postalCode,
+        country,
+      });
+
+      if (!userEdited) {
+        setLocation(city || `${lat.toFixed(5)}, ${lng.toFixed(5)}`);
+      }
+    } catch (e) {
+      console.warn("Reverse geocode failed", e);
+    } finally {
+      dispatch(setLoading(false));
+    }
+  };
+
+  // 🔹 Forward Geocoding (when user types location)
+  const forwardGeocode = async (cityName) => {
+    if (!cityName) return;
+    try {
+      dispatch(setLoading(true));
+      const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&q=${encodeURIComponent(
+        cityName
+      )}`;
+
+      const res = await fetch(url, {
+        headers: {
+          Accept: "application/json",
+          "User-Agent": "blink-app/1.0",
+        },
+      });
+      const data = await res.json();
+
+      if (!data || data.length === 0) {
+        toastAlert.showToastError("Invalid location. Please enter a valid city.");
+        return;
+      }
+
+      const place =
+        data.find(
+          (item) =>
+            item.type === "city" ||
+            item.type === "town" ||
+            item.type === "village"
+        ) || data[0];
+
+      const { lat, lon } = place;
+      const latitude = parseFloat(lat);
+      const longitude = parseFloat(lon);
+
+      setRegion((r) => ({
+        ...r,
+        latitude,
+        longitude,
+      }));
       setMarker({ latitude, longitude });
-      setLocation((r) => ({ ...r, latitude, longitude }));
-      console.log(isQuick ? "Quick estimate" : "Accurate fix");
-    }, isActiveRef);
 
-    // Cleanup → stop updates if user leaves
-    return () => {
-      isActiveRef.current = false;
-      Geolocation.clearWatch(); // ensures no GPS listeners stay active
-    };
-  }, []);
-  // Prefill from localProfile or userProfile
+      const addr = place.address || {};
+      setAddressInfo({
+        address: place.display_name,
+        city: addr.city || addr.town || addr.village || cityName,
+        state: addr.state || "",
+        postalCode: addr.postcode || "",
+        country: addr.country || "",
+      });
+    } catch (e) {
+      console.warn("Forward geocode failed", e);
+    } finally {
+      dispatch(setLoading(false));
+    }
+  };
+
+  // 🔹 Prefill from saved profile
   useEffect(() => {
     if (localProfile?.location) {
-      setLocation(localProfile.location?.city);
-      const parts = String(localProfile.location).split(",");
-      const lat = parseFloat(parts[0]);
-      const lng = parseFloat(parts[1]);
-      if (!isNaN(lat) && !isNaN(lng)) {
+      const loc = localProfile.location;
+      const coords = Array.isArray(loc?.coordinates) ? loc.coordinates : null;
+      if (coords?.length === 2) {
+        const [lng, lat] = coords;
         setRegion((r) => ({ ...r, latitude: lat, longitude: lng }));
         setMarker({ latitude: lat, longitude: lng });
       }
-    } else if (userProfile?.location) {
-      setLocation(userProfile.location?.city);
-      const parts = String(userProfile.location).split(",");
-      const lat = parseFloat(parts[0]);
-      const lng = parseFloat(parts[1]);
-      if (!isNaN(lat) && !isNaN(lng)) {
-        setRegion((r) => ({ ...r, latitude: lat, longitude: lng }));
-        setMarker({ latitude: lat, longitude: lng });
-      }
+      setAddressInfo({
+        address: loc.address || "",
+        city: loc.city || "",
+        state: loc.state || "",
+        postalCode: loc.postalCode || "",
+        country: loc.country || "",
+      });
+      setLocation(loc.city || "");
     }
   }, [localProfile, userProfile]);
 
+  // 🔹 Get current location on mount
+  useEffect(() => {
+    getLocationFast((pos) => {
+      const { latitude, longitude } = pos.coords;
+      setRegion((r) => ({ ...r, latitude, longitude }));
+      setMarker({ latitude, longitude });
+      reverseGeocode(latitude, longitude);
+    }, isActiveRef);
+
+    return () => {
+      isActiveRef.current = false;
+      Geolocation.clearWatch();
+    };
+  }, []);
+
+  // 🔹 Keyboard show/hide
+  useEffect(() => {
+    const showSub = Keyboard.addListener("keyboardDidShow", () =>
+      setKeyboardVisible(true)
+    );
+    const hideSub = Keyboard.addListener("keyboardDidHide", () =>
+      setKeyboardVisible(false)
+    );
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  // 🔹 Submit
   const handleSubmit = () => {
-    if (!location) {
+    if (!addressInfo.city && !location) {
       toastAlert.showToastError("Please Enter Location!");
       return;
     }
+
+    let locations = {
+      type: "Point",
+      coordinates: [marker.longitude, marker.latitude],
+      address: addressInfo.address,
+      city: location,
+      state: addressInfo.state,
+      postalCode: addressInfo.postalCode,
+      country: addressInfo.country,
+    };
+
+    setUserEdited(false);
+
     if (isFrom === "editProfile") {
-      let locations = {
-        type: "Point",
-        coordinates: [marker.latitude, marker.longitude],
-        address: "",
-        city: location,
-        state: "",
-        postalCode: "",
-        country: "",
-      };
-      dispatch(
-        setLocalProfile({
-          ...localProfile,
-          location: locations,
-        })
-      );
+      dispatch(setLocalProfile({ ...localProfile, location: locations }));
       dispatch(createProfile({ location: locations }, "editProfile"));
     } else {
-      let locations = {
-        type: "Point",
-        coordinates: [marker.latitude, marker.longitude],
-        address: "",
-        city: location,
-        state: "",
-        postalCode: "",
-        country: "",
-      };
-      dispatch(
-        setLocalProfile({
-          ...localProfile,
-          location: locations,
-        })
-      );
+      dispatch(setLocalProfile({ ...localProfile, location: locations }));
       NavigationService.navigate(PROFESSION_INFO_SCREEN);
     }
   };
@@ -146,42 +233,26 @@ const LocationInfo = ({ route }) => {
       >
         <View style={{ marginTop: 30 }}>
           {isFrom !== "editProfile" && (
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "space-between",
-                width: "100%",
-              }}
-            >
-              <ProgressBar currentStep={5} totalSteps={19} isSkip={true} />
-            </View>
+            <ProgressBar currentStep={5} totalSteps={19} isSkip={true} />
           )}
 
-          <View
-            style={{
-              width: "100%",
-              marginTop: 30,
-              justifyContent: "space-between",
-              gap: 8,
-            }}
+          <AppText
+            type={TWENTY_FIVE}
+            color={BLACKOPACITY}
+            weight={Poppins_REGULAR}
+            style={{ marginTop: 20 }}
           >
-            <AppText
-              type={TWENTY_FIVE}
-              color={BLACKOPACITY}
-              weight={Poppins_REGULAR}
-            >
-              Add Location*
-            </AppText>
-            <AppText
-              type={THIRTEEN}
-              color={BLACKOPACITY}
-              weight={Poppins_REGULAR}
-            >
-              Turn on location to find nearby matches.
-            </AppText>
-          </View>
+            Add Location*
+          </AppText>
+          <AppText
+            type={THIRTEEN}
+            color={BLACKOPACITY}
+            weight={Poppins_REGULAR}
+          >
+            Turn on location to find nearby matches.
+          </AppText>
 
+          {/* Map */}
           <View
             style={{
               width: "100%",
@@ -198,10 +269,9 @@ const LocationInfo = ({ route }) => {
               onPress={(e) => {
                 const { latitude, longitude } = e.nativeEvent.coordinate;
                 setMarker({ latitude, longitude });
-                setLocation(`${latitude.toFixed(5)}, ${longitude.toFixed(5)}`);
+                reverseGeocode(latitude, longitude);
               }}
             >
-              {/* Free OpenStreetMap tiles */}
               <UrlTile
                 urlTemplate={"https://tile.openstreetmap.org/{z}/{x}/{y}.png"}
                 maximumZ={19}
@@ -213,19 +283,24 @@ const LocationInfo = ({ route }) => {
                 onDragEnd={(e) => {
                   const { latitude, longitude } = e.nativeEvent.coordinate;
                   setMarker({ latitude, longitude });
-                  setLocation(
-                    `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`
-                  );
+                  reverseGeocode(latitude, longitude);
                 }}
               />
             </MapView>
           </View>
+
+          {/* Location Input */}
           <Input
-            placeholder={"Enter your address, area or postcode"}
+            placeholder={"Enter your city or town"}
             containerStyle={{ borderWidth: 1, borderColor: "#F1F1F1" }}
             mainContainer={{ width: "100%", marginBottom: 20 }}
-            onChangeText={(val) => setLocation(val)}
             value={location}
+            onChangeText={(val) => {
+              const clean = val.replace(/[^a-zA-Z\s]/g, "");
+              setLocation(clean);
+              setUserEdited(true);
+            }}
+            onSubmitEditing={() => forwardGeocode(location)} // 🔹 forward geocode on submit
           />
 
           <AppText
@@ -236,55 +311,60 @@ const LocationInfo = ({ route }) => {
             This detail will appear on your public profile.
           </AppText>
         </View>
-        <View
-          style={{
-            flexDirection: "row",
-            justifyContent: "space-between",
-            width: "100%",
-            marginVertical: "10%",
-          }}
-        >
-          <TouchableOpacity
-            style={{
-              width: 50,
-              height: 50,
-              backgroundColor: colors.white,
-              borderRadius: 50,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            onPress={() => NavigationService.goBack()}
-          >
-            <FastImage
-              source={backIcons}
-              resizeMode="contain"
-              style={{
-                width: 20,
-                height: 20,
-                transform: [{ rotateX: "180deg" }, { rotateY: "3rad" }],
-              }}
-            />
-          </TouchableOpacity>
 
-          <TouchableOpacity
+        {/* Navigation Buttons */}
+        {!isKeyboardVisible && (
+          <View
             style={{
-              width: 50,
-              height: 50,
-              backgroundColor: colors.white,
-              borderRadius: 50,
-              alignItems: "center",
-              justifyContent: "center",
+              flexDirection: "row",
+              justifyContent: "space-between",
+              width: "100%",
+              marginVertical: "10%",
             }}
-            onPress={handleSubmit}
           >
-            <FastImage
-              source={backIcons}
-              resizeMode="contain"
-              style={{ width: 20, height: 20 }}
-            />
-          </TouchableOpacity>
-        </View>
+            <TouchableOpacity
+              style={{
+                width: 50,
+                height: 50,
+                backgroundColor: colors.white,
+                borderRadius: 50,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+              onPress={() => NavigationService.goBack()}
+            >
+              <FastImage
+                source={backIcons}
+                resizeMode="contain"
+                style={{
+                  width: 20,
+                  height: 20,
+                  transform: [{ rotateX: "180deg" }, { rotateY: "3rad" }],
+                }}
+              />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={{
+                width: 50,
+                height: 50,
+                backgroundColor: colors.white,
+                borderRadius: 50,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+              onPress={handleSubmit}
+            >
+              <FastImage
+                source={backIcons}
+                resizeMode="contain"
+                style={{ width: 20, height: 20 }}
+              />
+            </TouchableOpacity>
+          </View>
+        )}
       </KeyBoardAware>
+      <SpinnerSecond />
     </AppSafeAreaView>
   );
 };

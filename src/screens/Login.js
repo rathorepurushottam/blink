@@ -322,6 +322,7 @@ const Login = () => {
                 color: "#471749",
                 textAlign: "center",
                 fontWeight: "500",
+                fontSize: 10
               }}
             >
               By tapping “Continue”, you are agree our Terms. Learn how we

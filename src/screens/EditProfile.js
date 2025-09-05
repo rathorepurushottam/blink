@@ -69,6 +69,8 @@ export default function EditProfile() {
     dispatch(removeProfilePicture(id, formData));
   };
 
+  console.log(userProfile, "userProfile");
+
 
 
   const renderImageBox = (item, index) => {

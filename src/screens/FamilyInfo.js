@@ -99,12 +99,13 @@ const FamilyInfo = ({ route }) => {
             >
               Do you have Children?
             </AppText>
-            <View
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
               }}
+              onPress={() => setHaveChildren("Don’t have Children")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Don’t have Children
@@ -113,15 +114,15 @@ const FamilyInfo = ({ route }) => {
                 label="Don’t have Children"
                 value="Don’t have Children"
                 selected={haveChildren}
-                onPress={setHaveChildren}
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
               }}
+              onPress={() => setHaveChildren("Have Children")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Have Children
@@ -130,15 +131,15 @@ const FamilyInfo = ({ route }) => {
                 label="Have Children"
                 value="Have Children"
                 selected={haveChildren}
-                onPress={setHaveChildren}
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
               }}
+              onPress={() => setHaveChildren("Prefer not to say")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Prefer not to say
@@ -147,9 +148,9 @@ const FamilyInfo = ({ route }) => {
                 label="Prefer not to say"
                 value="Prefer not to say"
                 selected={haveChildren}
-                onPress={setHaveChildren}
+               
               />
-            </View>
+            </TouchableOpacity>
           </View>
 
           <View style={[styles.card, { marginVertical: 20 }]}>
@@ -159,12 +160,13 @@ const FamilyInfo = ({ route }) => {
             >
               What are family plans?
             </AppText>
-            <View
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
               }}
+              onPress={() => setFamilyPlan("Don’t want children")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Don’t want children
@@ -173,15 +175,16 @@ const FamilyInfo = ({ route }) => {
                 label="Don’t want children"
                 value="Don’t want children"
                 selected={familyPlan}
-                onPress={setFamilyPlan}
+                
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
               }}
+              onPress={() => setFamilyPlan("Want Children")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Want Children
@@ -190,15 +193,16 @@ const FamilyInfo = ({ route }) => {
                 label="Want Children"
                 value="Want Children"
                 selected={familyPlan}
-                onPress={setFamilyPlan}
+               
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
               }}
+              onPress={() => setFamilyPlan("Open to Children")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Open to Children
@@ -207,15 +211,16 @@ const FamilyInfo = ({ route }) => {
                 label="Open to Children"
                 value="Open to Children"
                 selected={familyPlan}
-                onPress={setFamilyPlan}
+               
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
               }}
+              onPress={() => setFamilyPlan("Not Sure")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Not Sure
@@ -224,15 +229,16 @@ const FamilyInfo = ({ route }) => {
                 label="Not Sure"
                 value="Not Sure"
                 selected={familyPlan}
-                onPress={setFamilyPlan}
+                
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
               }}
+              onPress={() => setFamilyPlan("Prefer not to say")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Prefer not to say
@@ -241,9 +247,9 @@ const FamilyInfo = ({ route }) => {
                 label="Prefer not to say"
                 value="Prefer not to say"
                 selected={familyPlan}
-                onPress={setFamilyPlan}
+                
               />
-            </View>
+            </TouchableOpacity>
           </View>
           <AppText style={{ color: "#666666"}} weight={Poppins_LIGHT} type={THIRTEEN}>
             This detail will appear on your public profile.

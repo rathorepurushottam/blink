@@ -177,13 +177,20 @@ const BasicInfo = ({ route }) => {
               placeholder={"First Name (Required)"}
               containerStyle={{ borderWidth: 1, borderColor: "#F1F1F1" }}
               value={firstName}
-              onChangeText={(val) => setFirstName(val)}
+              // onChangeText={(val) => setFirstName(val)}
+              onChangeText={(text) => {
+                const filtered = text.replace(/[^a-zA-Z\s,]/g, "");
+                setFirstName(filtered);
+              }}
             />
             <Input
               placeholder={"Last Name"}
               containerStyle={{ borderWidth: 1, borderColor: "#F1F1F1" }}
               value={lastName}
-              onChangeText={(val) => setLastName(val)}
+              onChangeText={(text) => {
+                const filtered = text.replace(/[^a-zA-Z\s,]/g, "");
+                setLastName(filtered);
+              }}
             />
           </View>
           <View style={[styles.card, { marginVertical: 20 }]}>
@@ -212,7 +219,12 @@ const BasicInfo = ({ route }) => {
                 mainContainer={{ width: "47%" }}
                 value={feet}
                 keyboardType="numeric"
-                onChangeText={(val) => setFeet(val)}
+                // onChangeText={(val) => setFeet(val)}
+                onChangeText={(text) => {
+                  // allow only digits
+                  const filtered = text.replace(/[^0-9]/g, "");
+                  setFeet(filtered);
+                }}
                 maxLength={1}
               />
               <Input
@@ -221,7 +233,11 @@ const BasicInfo = ({ route }) => {
                 mainContainer={{ width: "47%" }}
                 value={inch}
                 keyboardType="numeric"
-                onChangeText={(val) => setInch(val)}
+                onChangeText={(text) => {
+                  // allow only digits
+                  const filtered = text.replace(/[^0-9]/g, "");
+                  setInch(filtered);
+                }}
                 maxLength={2}
               />
             </View>

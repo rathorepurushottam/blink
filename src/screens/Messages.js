@@ -57,7 +57,7 @@ export default function Messages({ navigation }) {
         onPress={() => navigation.navigate(CHAT_SCREEN, { data: item })}
       >
         <View>
-          <Image
+          <FastImage
             source={{ uri: item?.recipient?.profile_photo }}
             style={styles.avatar}
             resizeMode="cover"

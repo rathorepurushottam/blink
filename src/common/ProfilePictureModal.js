@@ -7,8 +7,10 @@ import {
   StyleSheet,
   Text,
 } from "react-native";
+import FastImage from "react-native-fast-image";
 
 const ProfilePictureModal = ({ visible, onClose, imageUrl }) => {
+  console.log(imageUrl, "imageUrl");
   return (
     <Modal
       animationType="fade"
@@ -18,7 +20,7 @@ const ProfilePictureModal = ({ visible, onClose, imageUrl }) => {
     >
       <View style={styles.modalBackground}>
         <View style={styles.modalContent}>
-          <Image
+          <FastImage
             source={{ uri: imageUrl }}
             style={styles.profileImage}
             resizeMode="contain"
@@ -60,7 +62,7 @@ const styles = StyleSheet.create({
       alignItems: "center",
     },
     profileImage: {
-      width: "100%",
+      width: "90%",
       height: "80%",
     },
     closeButton: {

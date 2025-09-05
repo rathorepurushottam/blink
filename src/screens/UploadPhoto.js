@@ -108,8 +108,7 @@ const UploadPhoto = () => {
     }
   }, [photos, localProfile]);
 
-  console.log(userImages, "userImages");
-  console.log(localImages, "localImages");
+
   console.log(localProfile, "localProfile");
 
   return (

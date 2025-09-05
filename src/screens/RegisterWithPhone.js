@@ -80,6 +80,7 @@ export default function PhoneNumberScreen() {
           <TextInput
             style={styles.phoneInput}
             placeholder="xxx xxxx"
+            placeholderTextColor={'#979797'}
             keyboardType="number-pad"
             value={phoneNumber}
             onChangeText={setPhoneNumber}

@@ -28,8 +28,8 @@ import KeyBoardAware from "../common/KeyBoardAware";
 import { setLocalProfile } from "../slices/authSlice";
 import { createProfile } from "../actions/profieActions";
 
-const EducationInfo = ({route}) => {
-  const {isFrom = ''} = route?.params || {};
+const EducationInfo = ({ route }) => {
+  const { isFrom = "" } = route?.params || {};
   const [selected, setSelected] = useState("");
   const dispatch = useDispatch();
   const localProfile = useSelector((state) => state.auth.localProfile);
@@ -44,7 +44,6 @@ const EducationInfo = ({route}) => {
     }
   }, [localProfile, userProfile]);
 
-
   const handleSubmit = () => {
     if (isFrom === "editProfile") {
       dispatch(
@@ -53,7 +52,7 @@ const EducationInfo = ({route}) => {
           highest_education: selected,
         })
       );
-      dispatch(createProfile({ highest_education: selected}, 'editProfile'));
+      dispatch(createProfile({ highest_education: selected }, "editProfile"));
     } else {
       dispatch(
         setLocalProfile({
@@ -67,180 +66,203 @@ const EducationInfo = ({route}) => {
 
   return (
     <AppSafeAreaView style={{ paddingHorizontal: 20 }}>
-      <KeyBoardAware  contentContainerStyle={{ justifyContent: "space-between" }}>
-      <View style={{ marginTop: 30 }}>
-      {isFrom !== "editProfile" && (
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
-          <ProgressBar currentStep={7} totalSteps={19} isSkip={false}/>
-           
+      <KeyBoardAware
+        contentContainerStyle={{ justifyContent: "space-between" }}
+      >
+        <View style={{ marginTop: 30 }}>
+          {isFrom !== "editProfile" && (
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                width: "100%",
+              }}
+            >
+              <ProgressBar currentStep={7} totalSteps={19} isSkip={false} />
+
               <AppText
                 style={{ color: "#666666" }}
-                onPress={() => NavigationService.navigate(ETHINCITY_INFO_SCREEN)}
+                onPress={() =>
+                  NavigationService.navigate(ETHINCITY_INFO_SCREEN)
+                }
               >
                 Skip
               </AppText>
-           
+            </View>
+          )}
+          <View
+            style={{
+              width: "100%",
+              marginTop: 30,
+              justifyContent: "space-between",
+              gap: 8,
+            }}
+          >
+            <AppText
+              type={TWENTY_FIVE}
+              color={BLACKOPACITY}
+              weight={Poppins_REGULAR}
+            >
+              Highest level of education
+            </AppText>
           </View>
-           )}
-          <View style={{ width: "100%", marginTop: 30, justifyContent: "space-between", gap: 8 }}>
-          <AppText type={TWENTY_FIVE} color={BLACKOPACITY} weight={Poppins_REGULAR}>
-          Highest level of education
-          </AppText>
-          </View>
-       
 
-        <View style={styles.card}>
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-            }}
-          >
-            <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
-              High School or Equivalent
-            </AppText>
-            <RadioButton
-              label="High School or Equivalent"
-              value="High School or Equivalent"
-              selected={selected}
-              onPress={setSelected}
-            />
+          <View style={styles.card}>
+            <TouchableOpacity
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+              onPress={() => setSelected("High School or Equivalent")}
+            >
+              <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
+                High School or Equivalent
+              </AppText>
+              <RadioButton
+                label="High School or Equivalent"
+                value="High School or Equivalent"
+                selected={selected}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginTop: 10,
+              }}
+              onPress={() => setSelected("Some College")}
+            >
+              <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
+                Some College
+              </AppText>
+              <RadioButton
+                label="Some College"
+                value="Some College"
+                selected={selected}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginTop: 10,
+              }}
+              onPress={() => setSelected("Associate's Degree")}
+            >
+              <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
+                Associate's Degree
+              </AppText>
+              <RadioButton
+                label="Associate's Degree"
+                value="Associate's Degree"
+                selected={selected}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginTop: 10,
+              }}
+              onPress={() => setSelected("Bachelor's Degree")}
+            >
+              <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
+                Bachelor's Degree
+              </AppText>
+              <RadioButton
+                label="Bachelor's Degree"
+                value="Bachelor's Degree"
+                selected={selected}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginTop: 10,
+              }}
+              onPress={() => setSelected("Master's Degree")}
+            >
+              <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
+                Master's Degree
+              </AppText>
+              <RadioButton
+                label="Master's Degree"
+                value="Master's Degree"
+                selected={selected}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginTop: 10,
+              }}
+              onPress={() => setSelected("Doctoral Degree")}
+            >
+              <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
+                Doctoral Degree (PhD, MD, etc.)
+              </AppText>
+              <RadioButton
+                label="Doctoral Degree"
+                value="Doctoral Degree"
+                selected={selected}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginTop: 10,
+              }}
+              onPress={() => setSelected("Vocotional School")}
+            >
+              <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
+                Trade or Vocotional School
+              </AppText>
+              <RadioButton
+                label="Vocotional School"
+                value="Vocotional School"
+                selected={selected}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginTop: 10,
+              }}
+              onPress={() => setSelected("Prefer not to say")}
+            >
+              <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
+                Prefer not to say
+              </AppText>
+              <RadioButton
+                label="Prefer not to say"
+                value="Prefer not to say"
+                selected={selected}
+              />
+            </TouchableOpacity>
           </View>
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginTop: 10
-            }}
+
+          <AppText
+            style={{ color: "#666666" }}
+            weight={Poppins_LIGHT}
+            type={THIRTEEN}
           >
-            <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
-              Some College
-            </AppText>
-            <RadioButton
-              label="Some College"
-              value="Some College"
-              selected={selected}
-              onPress={setSelected}
-            />
-          </View>
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginTop: 10
-            }}
-          >
-            <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
-              Associate's Degree
-            </AppText>
-            <RadioButton
-              label="Associate's Degree"
-              value="Associate's Degree"
-              selected={selected}
-              onPress={setSelected}
-            />
-          </View>
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginTop: 10
-            }}
-          >
-            <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
-              Bachelor's Degree
-            </AppText>
-            <RadioButton
-              label="Bachelor's Degree"
-              value="Bachelor's Degree"
-              selected={selected}
-              onPress={setSelected}
-            />
-          </View>
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginTop: 10
-            }}
-          >
-            <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
-              Master's Degree
-            </AppText>
-            <RadioButton
-              label="Master's Degree"
-              value="Master's Degree"
-              selected={selected}
-              onPress={setSelected}
-            />
-          </View>
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginTop: 10
-            }}
-          >
-            <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
-             Doctoral Degree (PhD, MD, etc.)
-            </AppText>
-            <RadioButton
-              label="Doctoral Degree"
-              value="Doctoral Degree"
-              selected={selected}
-              onPress={setSelected}
-            />
-          </View>
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginTop: 10
-            }}
-          >
-            <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
-             Trade or Vocotional School
-            </AppText>
-            <RadioButton
-              label="Vocotional School"
-              value="Vocotional School"
-              selected={selected}
-              onPress={setSelected}
-            />
-          </View>
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginTop: 10
-            }}
-          >
-            <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
-             Prefer not to say
-            </AppText>
-            <RadioButton
-              label="Prefer not to say"
-              value="Prefer not to say"
-              selected={selected}
-              onPress={setSelected}
-            />
-          </View>
-        </View>
-       
-        <AppText style={{ color: "#666666"}} weight={Poppins_LIGHT} type={THIRTEEN}>
             This detail will appear on your public profile.
           </AppText>
-          
-      </View>
-      <View
+        </View>
+        <View
           style={{
             flexDirection: "row",
             justifyContent: "space-between",
@@ -271,7 +293,7 @@ const EducationInfo = ({route}) => {
               }}
             />
           </TouchableOpacity>
-         
+
           <TouchableOpacity
             style={{
               width: 50,
@@ -288,7 +310,7 @@ const EducationInfo = ({route}) => {
               resizeMode="contain"
               style={{ width: 20, height: 20 }}
             />
-          </TouchableOpacity> 
+          </TouchableOpacity>
         </View>
       </KeyBoardAware>
     </AppSafeAreaView>
@@ -305,6 +327,6 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
     borderRadius: 15,
     marginTop: 20,
-    marginBottom: 15
+    marginBottom: 15,
   },
 });

@@ -1,4 +1,4 @@
-import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Keyboard, StyleSheet, TouchableOpacity, View } from "react-native";
 import AppSafeAreaView from "../common/AppSafeAreaView";
 import AppText, {
   BLACKOPACITY,
@@ -35,6 +35,7 @@ const ProfessionInfo = ({ route }) => {
   const userProfile = useSelector((state) => state.profile.userProfile);
   const [workplace, setWorkplace] = useState("");
   const [position, setPosition] = useState("");
+  const [isKeyboardVisible, setKeyboardVisible] = useState(false);
 
   // Prefill from localProfile or userProfile
   useEffect(() => {
@@ -47,6 +48,20 @@ const ProfessionInfo = ({ route }) => {
     }
   }, [localProfile, userProfile]);
 
+  // 🔹 Keyboard show/hide
+  useEffect(() => {
+    const showSub = Keyboard.addListener("keyboardDidShow", () =>
+      setKeyboardVisible(true)
+    );
+    const hideSub = Keyboard.addListener("keyboardDidHide", () =>
+      setKeyboardVisible(false)
+    );
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   const handleSubmit = () => {
     if (isFrom === "editProfile") {
@@ -75,7 +90,7 @@ const ProfessionInfo = ({ route }) => {
     }
   };
 
-  console.log(localProfile, 'localProfile?.user_workplacee')
+  console.log(localProfile, "localProfile?.user_workplacee");
 
   return (
     <AppSafeAreaView style={{ paddingHorizontal: 20 }}>
@@ -83,83 +98,85 @@ const ProfessionInfo = ({ route }) => {
         contentContainerStyle={{ justifyContent: "space-between" }}
       >
         <View style={{ marginTop: 30 }}>
-        {isFrom !== "editProfile" && (
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
-          <ProgressBar currentStep={6} totalSteps={19} isSkip={false}/>
-           
+          {isFrom !== "editProfile" && (
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                width: "100%",
+              }}
+            >
+              <ProgressBar currentStep={6} totalSteps={19} isSkip={false} />
+
               <AppText
                 style={{ color: "#666666" }}
-                onPress={() => NavigationService.navigate(EDUCATION_INFO_SCREEN)}
+                onPress={() =>
+                  NavigationService.navigate(EDUCATION_INFO_SCREEN)
+                }
               >
                 Skip
               </AppText>
-            
-          </View>
+            </View>
           )}
-          <View style={{ width: "100%", marginTop: 30, justifyContent: "space-between", gap: 8 }}>
-          <AppText type={TWENTY_FIVE} color={BLACKOPACITY} weight={Poppins_REGULAR}>
-          Profession
-          </AppText>
-         
-        </View>
-          <View style={styles.card}>
-            <AppText type={FIFTEEN} >
-              What is your workplace?
+          <View
+            style={{
+              width: "100%",
+              marginTop: 30,
+              justifyContent: "space-between",
+              gap: 8,
+            }}
+          >
+            <AppText
+              type={TWENTY_FIVE}
+              color={BLACKOPACITY}
+              weight={Poppins_REGULAR}
+            >
+              Profession
             </AppText>
+          </View>
+          <View style={styles.card}>
+            <AppText type={FIFTEEN}>What is your workplace?</AppText>
             <Input
               placeholder={"Name of Workplace"}
               containerStyle={{ borderWidth: 1, borderColor: "#F1F1F1" }}
               value={workplace}
-              onChangeText={(val) => setWorkplace(val)}
+              onChangeText={(val) => {
+                const clean = val.replace(/[^a-zA-Z\s]/g, "");
+                setWorkplace(clean);
+              }}
             />
           </View>
           <View style={[styles.card, { marginVertical: 20 }]}>
-            <AppText type={FIFTEEN} >
-              Your role at work
-            </AppText>
+            <AppText type={FIFTEEN}>Your role at work</AppText>
             <Input
               placeholder={"Your role or position"}
               containerStyle={{ borderWidth: 1, borderColor: "#F1F1F1" }}
               value={position}
-              onChangeText={(val) => setPosition(val)}
+              onChangeText={(val) => {
+                const clean = val.replace(/[^a-zA-Z\s]/g, "");
+                setPosition(clean);
+              }}
             />
           </View>
-          
-          <AppText style={{ color: "#666666"}} weight={Poppins_LIGHT} type={THIRTEEN}>
+
+          <AppText
+            style={{ color: "#666666" }}
+            weight={Poppins_LIGHT}
+            type={THIRTEEN}
+          >
             This detail will appear on your public profile.
           </AppText>
         </View>
-        <View
-          style={{
-            flexDirection: "row",
-            justifyContent: "space-between",
-            width: "100%",
-            marginBottom: "10%",
-          }}
-        >
-          <TouchableOpacity
+        {!isKeyboardVisible && (
+          <View
             style={{
-              width: 50,
-              height: 50,
-              backgroundColor: colors.white,
-              borderRadius: 50,
-              alignItems: "center",
-              justifyContent: "center",
-              
+              flexDirection: "row",
+              justifyContent: "space-between",
+              width: "100%",
+              marginBottom: "10%",
             }}
-            onPress={() => NavigationService.goBack()}
           >
-            <FastImage
-              source={backIcons}
-              resizeMode="contain"
-              style={{
-                width: 20,
-                height: 20,
-                transform: [{ rotateX: "180deg" }, { rotateY: "3rad" }],
-              }}
-            />
-          </TouchableOpacity>
-          
             <TouchableOpacity
               style={{
                 width: 50,
@@ -168,7 +185,28 @@ const ProfessionInfo = ({ route }) => {
                 borderRadius: 50,
                 alignItems: "center",
                 justifyContent: "center",
-                
+              }}
+              onPress={() => NavigationService.goBack()}
+            >
+              <FastImage
+                source={backIcons}
+                resizeMode="contain"
+                style={{
+                  width: 20,
+                  height: 20,
+                  transform: [{ rotateX: "180deg" }, { rotateY: "3rad" }],
+                }}
+              />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={{
+                width: 50,
+                height: 50,
+                backgroundColor: colors.white,
+                borderRadius: 50,
+                alignItems: "center",
+                justifyContent: "center",
               }}
               onPress={handleSubmit}
             >
@@ -178,8 +216,8 @@ const ProfessionInfo = ({ route }) => {
                 style={{ width: 20, height: 20 }}
               />
             </TouchableOpacity>
-         
-        </View>
+          </View>
+        )}
       </KeyBoardAware>
     </AppSafeAreaView>
   );
@@ -194,6 +232,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 20,
     borderRadius: 15,
-    marginTop: 20
+    marginTop: 20,
   },
 });

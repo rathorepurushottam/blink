@@ -213,9 +213,10 @@ export default function Chat({ route }) {
             />
           </TouchableOpacity>
           <TouchableOpacity onPress={() => setShowImageModal(!showImageModal)}>
-            <Image
+            <FastImage
               source={{ uri: item?.recipient?.profile_photo }}
               style={styles.avatar}
+              resizeMode="contain"
             />
           </TouchableOpacity>
 

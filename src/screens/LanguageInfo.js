@@ -136,21 +136,23 @@ const LanguageInfo = ({route}) => {
 
         <View style={styles.card}>
           {languages.map((lang) => (
-            <View key={lang} style={{
+            <TouchableOpacity key={lang} style={{
               flexDirection: "row",
               justifyContent: "space-between",
               alignItems: "center",
               marginTop: 10
-            }}>
+            }}
+            onPress={() => toggle(lang)}
+            >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 {lang}
               </AppText>
               <CheckBox
                 label=""
                 selected={selected.includes(lang)}
-                onPress={() => toggle(lang)}
+                
               />
-            </View>
+            </TouchableOpacity>
           ))}
         </View>
 

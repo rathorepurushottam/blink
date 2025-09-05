@@ -22,7 +22,11 @@ import { backIcons } from "../helper/images";
 import NavigationService from "../navigation/NavigationService";
 import { useEffect, useState } from "react";
 import RadioButton from "../common/RadioButton";
-import { LOOKING_TO_MEET_INFO_SCREEN, RELIGION_INFO_SCREEN, STUDY_INFO_SCREEN } from "../navigation/routes";
+import {
+  LOOKING_TO_MEET_INFO_SCREEN,
+  RELIGION_INFO_SCREEN,
+  STUDY_INFO_SCREEN,
+} from "../navigation/routes";
 import { useDispatch, useSelector } from "react-redux";
 import KeyBoardAware from "../common/KeyBoardAware";
 import { setLocalProfile } from "../slices/authSlice";
@@ -57,7 +61,7 @@ const InterestedGenderInfo = ({ route }) => {
           sexualOrientation: selected,
         })
       );
-      dispatch(createProfile({ sexualOrientation: selected }, 'editProfile'));
+      dispatch(createProfile({ sexualOrientation: selected }, "editProfile"));
     } else {
       dispatch(
         setLocalProfile({
@@ -73,20 +77,20 @@ const InterestedGenderInfo = ({ route }) => {
       <KeyBoardAware
         contentContainerStyle={{ justifyContent: "space-between" }}
       >
-        <View style={{marginTop: 30 }}>
-        {isFrom !== "editProfile" && (
-          <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-            width: "100%",
-          }}
-        >
-          <ProgressBar currentStep={13} totalSteps={19} isSkip={true} />
-        </View>
-        )}
-            
+        <View style={{ marginTop: 30 }}>
+          {isFrom !== "editProfile" && (
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                width: "100%",
+              }}
+            >
+              <ProgressBar currentStep={13} totalSteps={19} isSkip={true} />
+            </View>
+          )}
+
           <View
             style={{
               width: "100%",
@@ -100,17 +104,18 @@ const InterestedGenderInfo = ({ route }) => {
               color={BLACKOPACITY}
               weight={Poppins_REGULAR}
             >
-             Who Are You Into?*
+              Who Are You Into?*
             </AppText>
           </View>
 
           <View style={styles.card}>
-            <View
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
               }}
+              onPress={() => setSelected("Straight / Heterosexual")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Straight / Heterosexual
@@ -119,34 +124,30 @@ const InterestedGenderInfo = ({ route }) => {
                 label="Straight / Heterosexual"
                 value="Straight / Heterosexual"
                 selected={selected}
-                onPress={setSelected}
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginTop: 10,
               }}
+              onPress={() => setSelected("Gay")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Gay
               </AppText>
-              <RadioButton
-                label="Gay"
-                value="Gay"
-                selected={selected}
-                onPress={setSelected}
-              />
-            </View>
-            <View
+              <RadioButton label="Gay" value="Gay" selected={selected} />
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginTop: 10,
               }}
+              onPress={() => setSelected("Lesbian")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Lesbian
@@ -155,16 +156,16 @@ const InterestedGenderInfo = ({ route }) => {
                 label="Lesbian"
                 value="Lesbian"
                 selected={selected}
-                onPress={setSelected}
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginTop: 10,
               }}
+              onPress={() => setSelected("Bisexual")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Bisexual
@@ -173,16 +174,17 @@ const InterestedGenderInfo = ({ route }) => {
                 label="Bisexual"
                 value="Bisexual"
                 selected={selected}
-                onPress={setSelected}
+                
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginTop: 10,
               }}
+              onPress={() => setSelected("Pansexual")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Pansexual
@@ -191,16 +193,17 @@ const InterestedGenderInfo = ({ route }) => {
                 label="Pansexual"
                 value="Pansexual"
                 selected={selected}
-                onPress={setSelected}
+                
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginTop: 10,
               }}
+              onPress={() => setSelected("Asexual")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Asexual
@@ -209,16 +212,17 @@ const InterestedGenderInfo = ({ route }) => {
                 label="Asexual"
                 value="Asexual"
                 selected={selected}
-                onPress={setSelected}
+               
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginTop: 10,
               }}
+              onPress={() => setSelected("Queer")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Queer
@@ -227,16 +231,17 @@ const InterestedGenderInfo = ({ route }) => {
                 label="Queer"
                 value="Queer"
                 selected={selected}
-                onPress={setSelected}
+               
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginTop: 10,
               }}
+              onPress={() => setSelected("Perfer to Self-describe")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Perfer to Self-describe
@@ -245,16 +250,17 @@ const InterestedGenderInfo = ({ route }) => {
                 label="Perfer to Self-describe"
                 value="Perfer to Self-describe"
                 selected={selected}
-                onPress={setSelected}
+                
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginTop: 10,
               }}
+              onPress={() => setSelected("Perfer not to say")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Perfer not to say
@@ -263,9 +269,9 @@ const InterestedGenderInfo = ({ route }) => {
                 label="Perfer not to say"
                 value="Perfer not to say"
                 selected={selected}
-                onPress={setSelected}
+                
               />
-            </View>
+            </TouchableOpacity>
           </View>
           <AppText
             style={{ color: "#666666" }}
@@ -291,7 +297,6 @@ const InterestedGenderInfo = ({ route }) => {
               borderRadius: 50,
               alignItems: "center",
               justifyContent: "center",
-              
             }}
             onPress={() => NavigationService.goBack()}
           >
@@ -305,26 +310,24 @@ const InterestedGenderInfo = ({ route }) => {
               }}
             />
           </TouchableOpacity>
-         
-            <TouchableOpacity
-              style={{
-                width: 50,
-                height: 50,
-                backgroundColor: colors.white,
-                borderRadius: 50,
-                alignItems: "center",
-                justifyContent: "center",
-                
-              }}
-              onPress={handleSubmit}
-            >
-              <FastImage
-                source={backIcons}
-                resizeMode="contain"
-                style={{ width: 20, height: 20 }}
-              />
-            </TouchableOpacity>
-         
+
+          <TouchableOpacity
+            style={{
+              width: 50,
+              height: 50,
+              backgroundColor: colors.white,
+              borderRadius: 50,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+            onPress={handleSubmit}
+          >
+            <FastImage
+              source={backIcons}
+              resizeMode="contain"
+              style={{ width: 20, height: 20 }}
+            />
+          </TouchableOpacity>
         </View>
       </KeyBoardAware>
     </AppSafeAreaView>
@@ -341,6 +344,6 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
     borderRadius: 15,
     marginTop: 20,
-    marginBottom: 15
+    marginBottom: 15,
   },
 });

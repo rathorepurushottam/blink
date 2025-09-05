@@ -11,6 +11,7 @@ import {
   likeIcon,
   closeIcon,
   rightSwipeIcon,
+  defaultUserPic,
 } from "../helper/images";
 import {
   Dimensions,
@@ -120,6 +121,10 @@ const Home = () => {
   };
 
   const updateCardIndex = (newIndex) => {
+    if (newIndex >= homeFeeds.length) {
+      setNoMoreProfiles(true);
+      return;
+    }
     console.log('updateCardIndex - setting index to:', newIndex);
     setCardIndex(newIndex);
     setSwiperKey(`swiper-key-${newIndex}`);
@@ -147,7 +152,7 @@ const Home = () => {
   };
 
   const renderCard = (card, cardIndex) => {
-   
+   console.log(card?.profile_photo, "profile_photo");
     if (!card) return null;
     return (
       <TouchableOpacity
@@ -155,7 +160,7 @@ const Home = () => {
         onPress={() => handlePublicProfile(card?._id)}
         activeOpacity={1}
       >
-        <Image source={{ uri: card.profile_photo }} style={styles.image} />
+        <FastImage source={ card?.profile_photo ? { uri: card?.profile_photo } : defaultUserPic} style={styles.image} />
         <View style={styles.bottomInfo}>
           <View style={styles.iconRow}>
             <TouchableOpacity
@@ -225,9 +230,9 @@ const Home = () => {
               </View>
               <View style={{ flexDirection: "row", alignItems: "center" }}>
                 <Text style={styles.name}>
-                  {homeFeeds[cardIndex]?.first_name},
+                  {homeFeeds[cardIndex]?.first_name || ''},
                 </Text>
-                <Text style={styles.name}>{homeFeeds[cardIndex]?.age}</Text>
+                <Text style={styles.name}>{homeFeeds[cardIndex]?.age || ''}</Text>
               </View>
             </View>
           )}

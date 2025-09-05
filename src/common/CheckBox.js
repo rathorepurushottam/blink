@@ -2,14 +2,14 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { colors } from "../theme/color";
 import { poppinsMedium, poppinsRegular } from "../theme/typography";
 
-const CheckBox = ({ label, selected, onPress }) => {
+const CheckBox = ({ label, selected }) => {
     return (
-        <TouchableOpacity style={styles.radioContainer} onPress={onPress}>
+        <View style={styles.radioContainer}>
         <View style={[styles.radioOuter, selected && styles.radioOuterSelected]}>
           {selected && <View style={styles.radioInner} />}
         </View>
         <Text style={styles.radioLabel}>{label}</Text>
-      </TouchableOpacity>
+      </View>
       );
 };
 

@@ -142,7 +142,7 @@ export default function MobileOTP() {
 
         {/* Next Button */}
         <TouchableOpacity style={styles.button} onPress={onSubmit}>
-          <Text style={styles.buttonText}>Next</Text>
+          <Text style={styles.buttonText}>Verify</Text>
         </TouchableOpacity>
       </KeyBoardAware>
       <SpinnerSecond />

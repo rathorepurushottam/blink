@@ -112,12 +112,13 @@ const PoliticalInfo = ({ route }) => {
           </View>
 
           <View style={styles.card}>
-            <View
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
               }}
+              onPress={() => setSelected("Liberal / Progressive")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Liberal / Progressive
@@ -126,16 +127,16 @@ const PoliticalInfo = ({ route }) => {
                 label="Liberal / Progressive"
                 value="Liberal / Progressive"
                 selected={selected}
-                onPress={setSelected}
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginTop: 10,
               }}
+              onPress={() => setSelected("Conservative")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Conservative
@@ -144,16 +145,16 @@ const PoliticalInfo = ({ route }) => {
                 label="Conservative"
                 value="Conservative"
                 selected={selected}
-                onPress={setSelected}
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginTop: 10,
               }}
+              onPress={() => setSelected("Moderate / Centrist")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Moderate / Centrist
@@ -162,16 +163,16 @@ const PoliticalInfo = ({ route }) => {
                 label="Moderate / Centrist"
                 value="Moderate / Centrist"
                 selected={selected}
-                onPress={setSelected}
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginTop: 10,
               }}
+              onPress={() => setSelected("Libertarian")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Libertarian
@@ -180,16 +181,16 @@ const PoliticalInfo = ({ route }) => {
                 label="Libertarian"
                 value="Libertarian"
                 selected={selected}
-                onPress={setSelected}
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginTop: 10,
               }}
+              onPress={() => setSelected("Socialist")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Socialist
@@ -198,16 +199,16 @@ const PoliticalInfo = ({ route }) => {
                 label="Socialist"
                 value="Socialist"
                 selected={selected}
-                onPress={setSelected}
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginTop: 10,
               }}
+              onPress={() => setSelected("Independent")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Independent
@@ -216,16 +217,16 @@ const PoliticalInfo = ({ route }) => {
                 label="Independent"
                 value="Independent"
                 selected={selected}
-                onPress={setSelected}
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginTop: 10,
               }}
+              onPress={() => setSelected("Green / Environmentalist")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Green / Environmentalist
@@ -234,16 +235,18 @@ const PoliticalInfo = ({ route }) => {
                 label="Green / Environmentalist"
                 value="Green / Environmentalist"
                 selected={selected}
-                onPress={setSelected}
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginTop: 10,
               }}
+              onPress={() =>
+                setSelected("Apathetic / Not Interested in Politics")
+              }
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Apathetic / Not Interested in Politics
@@ -252,16 +255,16 @@ const PoliticalInfo = ({ route }) => {
                 label="Apathetic / Not Interested in Politics"
                 value="Apathetic / Not Interested in Politics"
                 selected={selected}
-                onPress={setSelected}
               />
-            </View>
-            <View
+            </TouchableOpacity>
+            <TouchableOpacity
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
                 marginTop: 10,
               }}
+              onPress={() => setSelected("Perfer not to say")}
             >
               <AppText type={THIRTEEN} weight={Poppins_LIGHT}>
                 Perfer not to say
@@ -270,9 +273,8 @@ const PoliticalInfo = ({ route }) => {
                 label="Perfer not to say"
                 value="Perfer not to say"
                 selected={selected}
-                onPress={setSelected}
               />
-            </View>
+            </TouchableOpacity>
           </View>
 
           <AppText

@@ -1,15 +1,16 @@
-import React, { useRef, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import {
   Dimensions,
   Image,
   ImageBackground,
-  FlatList,
+  ScrollView,
   PanResponder,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import PagerView from 'react-native-pager-view';
 import AppSafeAreaView from "../common/AppSafeAreaView";
 import {
   appIcon,
@@ -137,12 +138,13 @@ const ProfileInfo = ({ route }) => {
   console.log('ProfileInfo images array →', images);
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const viewConfigRef = useRef({ viewAreaCoveragePercentThreshold: 50 });
-  const onViewRef = useRef(({ viewableItems }) => {
-    if (viewableItems && viewableItems.length > 0 && typeof viewableItems[0].index === 'number') {
-      setActiveIndex(viewableItems[0].index);
-    }
-  });
+  const onMomentumEnd = useCallback((e) => {
+    try {
+      const x = e?.nativeEvent?.contentOffset?.x || 0;
+      const index = Math.round(x / CARD_WIDTH);
+      if (!Number.isNaN(index)) setActiveIndex(index);
+    } catch (err) {}
+  }, []);
 
   // Swipe gestures for actions (right = like, up = super like)
   const panResponder = useRef(
@@ -208,36 +210,31 @@ const ProfileInfo = ({ route }) => {
           {/* Image slider */}
           {images?.length > 0 && (
             <View {...panResponder.panHandlers}>
-              <FlatList
-                data={images}
-                keyExtractor={(uri, idx) => `${uri || 'placeholder'}-${idx}`}
-                horizontal
-                pagingEnabled
-                showsHorizontalScrollIndicator={false}
+              <PagerView
                 style={{ width: CARD_WIDTH, height: CARD_HEIGHT }}
-                removeClippedSubviews={false}
-                renderItem={({ item }) => (
-                  <View style={[styles.slide, { width: CARD_WIDTH, height: CARD_HEIGHT }] }>
+                initialPage={0}
+                onPageSelected={(e) => setActiveIndex(e?.nativeEvent?.position || 0)}
+              >
+                {images.map((item, idx) => (
+                  <View key={`${item || 'placeholder'}-${idx}`} style={[styles.slide, { width: CARD_WIDTH, height: CARD_HEIGHT }]}>
                     {item ? (
-                      <Image
+                      <FastImage
                         source={{ uri: item }}
                         style={{ width: CARD_WIDTH, height: CARD_HEIGHT }}
-                        resizeMode="cover"
-                        onError={(e) => console.log('RN Image slider load error:', item, e?.nativeEvent)}
-                        onLoad={() => console.log('RN Image slider loaded:', item)}
+                        resizeMode={FastImage.resizeMode.cover}
+                        onError={(e) => console.log('Pager image load error:', item, e?.nativeEvent)}
+                        onLoad={() => console.log('Pager image loaded:', item)}
                       />
                     ) : (
-                      <Image
+                      <FastImage
                         source={defaultUserPic}
                         style={{ width: CARD_WIDTH, height: CARD_HEIGHT }}
-                        resizeMode="cover"
+                        resizeMode={FastImage.resizeMode.cover}
                       />
                     )}
                   </View>
-                )}
-                onViewableItemsChanged={onViewRef.current}
-                viewabilityConfig={viewConfigRef.current}
-              />
+                ))}
+              </PagerView>
               {/* Dots indicator */}
               {images.length > 1 && (
                 <View style={styles.dotsContainer}>
@@ -429,9 +426,9 @@ const ProfileInfo = ({ route }) => {
           {(() => {
             const hero = extractUri(userData?.profile_photo) || getValidUri(userData?.profile_photo);
             return (
-              <Image
+              <FastImage
                 source={hero ? { uri: hero } : defaultUserPic}
-                style={{ width: CARD_WIDTH * 0.85, height: 450, borderRadius: 40 }}
+                style={{ width: CARD_WIDTH * 0.9, height: 450, borderRadius: 40 }}
                 resizeMode="cover"
                 onError={(e) => console.log('RN Image hero load error:', hero, e?.nativeEvent)}
                 onLoad={() => console.log('RN Image hero loaded:', hero)}
@@ -443,7 +440,7 @@ const ProfileInfo = ({ route }) => {
               color={WHITE}
               weight={Poppins_BOLD}
               type={TWENTY_FOUR}
-              style={{ width: "60%", alignSelf: "center" }}
+              style={{ width: "80%", alignSelf: "center" }}
             >
               Get Someone who looks at you like
             </AppText>

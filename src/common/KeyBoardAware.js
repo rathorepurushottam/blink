@@ -1,38 +1,27 @@
 import React from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const KeyBoardAware = (props) => {
-  if (Platform.OS === 'android') {
-    return (
+  return (
+    <SafeAreaView style={styles.flex}>
       <KeyboardAwareScrollView
         {...props}
-        keyboardShouldPersistTaps="always"
+        keyboardShouldPersistTaps="handled"
         enableOnAndroid={true}
-        enableAutomaticScroll={true}
-        extraScrollHeight={20}
-        keyboardOpeningTime={0}
-        contentContainerStyle={[styles.scrollContent, props.contentContainerStyle]}
+        enableAutomaticScroll={false} // 👈 fix gap
+        extraScrollHeight={0} // 👈 no artificial padding
+        contentContainerStyle={[
+          styles.scrollContent,
+          props.contentContainerStyle,
+        ]}
         style={[styles.mainContainer, props.style]}
         showsVerticalScrollIndicator={false}
       >
         {props.children}
       </KeyboardAwareScrollView>
-    );
-  }
-
-  return (
-    <KeyboardAvoidingView behavior="padding" style={styles.flex}>
-      <ScrollView
-        {...props}
-        keyboardShouldPersistTaps="always"
-        contentContainerStyle={[styles.scrollContent, props.contentContainerStyle]}
-        style={[styles.mainContainer, props.style]}
-        showsVerticalScrollIndicator={false}
-      >
-        {props.children}
-      </ScrollView>
-    </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 };
 
@@ -40,6 +29,6 @@ export default KeyBoardAware;
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  scrollContent: { flexGrow: 1, paddingBottom: 40 },
+  scrollContent: { flexGrow: 1},
   mainContainer: { flex: 1 },
 });
