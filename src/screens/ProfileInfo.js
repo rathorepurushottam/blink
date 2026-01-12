@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import LinearGradient from "react-native-linear-gradient";
 import PagerView from 'react-native-pager-view';
 import AppSafeAreaView from "../common/AppSafeAreaView";
 import {
@@ -61,7 +62,7 @@ import { IMAGE_BASE_URL } from "../helper/utility";
 
 const { width, height } = Dimensions.get("window");
 const CARD_WIDTH = width - 20;
-const CARD_HEIGHT = height * 0.7;
+const CARD_HEIGHT = height * 0.65;
 
 const ProfileInfo = ({ route }) => {
   
@@ -173,393 +174,156 @@ const ProfileInfo = ({ route }) => {
   ).current;
 
 
+  const primaryText = userData?.first_name || "Profile";
+  const locationText = userData?.location?.city || "Unknown";
+
+  const highlightCards = [
+    { icon: birthdayIcon, label: `${calculateAge(userData?.date_of_birth)} yrs` },
+    { icon: genderIcon, label: userData?.gender },
+    { icon: scaleIcon, label: userData?.user_height },
+    { icon: magnetIcon, label: beforeDelims(userData?.sexualOrientation) },
+    userData?.drinking_alcohol && { icon: drinkIcon, label: beforeDelims(userData?.drinking_alcohol) },
+    userData?.smoke_habits && { icon: smokeIcon, label: beforeDelims(userData?.smoke_habits) },
+    userData?.smoke_weed && { icon: weedIcon, label: beforeDelims(userData?.smoke_weed) },
+    userData?.drug_habits && { icon: medicineIcon, label: beforeDelims(userData?.drug_habits) },
+  ].filter(Boolean);
+
+  const profileFacts = [
+    userData?.religion && { icon: religionIcon, label: userData?.religion },
+    userData?.hometown && { icon: homeIcon, label: userData?.hometown },
+    userData?.role_at_workplace && { icon: professionIcon, label: userData?.role_at_workplace },
+    userData?.ideal_relationship && { icon: searchIcon, label: userData?.ideal_relationship },
+    userData?.family_plans && { icon: relationshipIcon, label: userData?.family_plans },
+  ].filter(Boolean);
+
+  const hero = extractUri(userData?.profile_photo) || getValidUri(userData?.profile_photo);
+
   return (
     <AppSafeAreaView>
-      <KeyBoardAware style={{ paddingHorizontal: 20 }}>
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            marginVertical: 10,
-          }}
-        >
-          <TouchableOpacity
-            style={{
-              height: 40,
-              width: 40,
+      <KeyBoardAware>
+        <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+          <View style={styles.header}>
+            <TouchableOpacity style={styles.backBtn} onPress={() => NavigationService.goBack()}>
+              <FastImage
+                source={backIcons}
+                resizeMode="contain"
+                tintColor={colors.black}
+                style={styles.backIcon}
+              />
+            </TouchableOpacity>
+            <FastImage source={appIcon} style={styles.logo} />
+          </View>
 
-              justifyContent: "center",
-              borderRadius: 50,
-            }}
-            onPress={() => NavigationService.goBack()}
-          >
-            <FastImage
-              source={backIcons}
-              resizeMode="contain"
-              tintColor={colors.black}
-              style={{
-                width: 20,
-                height: 20,
-                transform: [{ rotateX: "180deg" }, { rotateY: "3rad" }],
-              }}
-            />
-          </TouchableOpacity>
-          <FastImage source={appIcon} style={{ width: 30, height: 30 }} />
-        </View>
-        <View style={styles.card}>
-          {/* Image slider */}
-          {images?.length > 0 && (
-            <View {...panResponder.panHandlers}>
-              <PagerView
-                style={{ width: CARD_WIDTH, height: CARD_HEIGHT }}
-                initialPage={0}
-                onPageSelected={(e) => setActiveIndex(e?.nativeEvent?.position || 0)}
-              >
-                {images.map((item, idx) => (
-                  <View key={`${item || 'placeholder'}-${idx}`} style={[styles.slide, { width: CARD_WIDTH, height: CARD_HEIGHT }]}>
-                    {item ? (
+          <View style={styles.card}>
+            {images?.length > 0 && (
+              <View {...panResponder.panHandlers}>
+                <PagerView
+                  style={{ width: CARD_WIDTH, height: CARD_HEIGHT }}
+                  initialPage={0}
+                  onPageSelected={(e) => setActiveIndex(e?.nativeEvent?.position || 0)}
+                >
+                  {images.map((item, idx) => (
+                    <View key={`${item || "placeholder"}-${idx}`} style={[styles.slide, { width: CARD_WIDTH, height: CARD_HEIGHT }]}>
                       <FastImage
-                        source={{ uri: item }}
-                        style={{ width: CARD_WIDTH, height: CARD_HEIGHT }}
-                        resizeMode={FastImage.resizeMode.cover}
-                        onError={(e) => console.log('Pager image load error:', item, e?.nativeEvent)}
-                        onLoad={() => console.log('Pager image loaded:', item)}
-                      />
-                    ) : (
-                      <FastImage
-                        source={defaultUserPic}
+                        source={item ? { uri: item } : defaultUserPic}
                         style={{ width: CARD_WIDTH, height: CARD_HEIGHT }}
                         resizeMode={FastImage.resizeMode.cover}
                       />
-                    )}
+                      <LinearGradient
+                        colors={["#00000000", "#00000099", "#000000cc"]}
+                        style={styles.imageOverlay}
+                      />
+                    </View>
+                  ))}
+                </PagerView>
+                {images.length > 1 && (
+                  <View style={styles.dotsContainer}>
+                    {images.map((_, idx) => (
+                      <View
+                        key={`dot-${idx}`}
+                        style={[
+                          styles.dot,
+                          { opacity: activeIndex === idx ? 1 : 0.35 },
+                        ]}
+                      />
+                    ))}
+                  </View>
+                )}
+
+                <View style={styles.topBadgeRow}>
+                  <View style={styles.badge}>
+                    <FastImage source={verifiedIcon} style={{ width: 14, height: 14 }} tintColor={WHITE} />
+                    <Text style={styles.badgeText}>Verified</Text>
+                  </View>
+                  <View style={styles.badgeMuted}>
+                    <Text style={styles.badgeMutedText}>Premium theme</Text>
+                  </View>
+                </View>
+
+                <View style={styles.heroFooter}>
+                  <View>
+                    <Text style={styles.name}>
+                      {primaryText}
+                      {userData?.date_of_birth ? `, ${calculateAge(userData?.date_of_birth)}` : ""}
+                    </Text>
+                    <Text style={styles.subLabel}>{locationText}</Text>
+                  </View>
+                  <View style={styles.actionRow}>
+                    <TouchableOpacity style={styles.actionBtn} onPress={() => handleGiveSuperLike(userData?._id)}>
+                      <FastImage source={superLikeIcon} resizeMode="contain" style={styles.actionIcon} />
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.actionBtn} onPress={() => handleSwipeRight(userData?._id)}>
+                      <FastImage source={likeIcon} resizeMode="contain" style={styles.actionIcon} />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </View>
+            )}
+          </View>
+
+          {userData?.user_bio && (
+            <View style={styles.sectionCard}>
+              <Text style={styles.sectionTitle}>About</Text>
+              <Text style={styles.bodyText}>{userData?.user_bio}</Text>
+            </View>
+          )}
+
+          {highlightCards.length > 0 && (
+            <View style={styles.sectionCard}>
+              <Text style={styles.sectionTitle}>Basics</Text>
+              <View style={styles.infoGrid}>
+                {highlightCards.map((item, idx) => (
+                  <View key={`${item.label}-${idx}`} style={styles.infoChip}>
+                    <FastImage source={item.icon} resizeMode="contain" style={styles.infoIcon} />
+                    <Text style={styles.infoText}>{item.label}</Text>
                   </View>
                 ))}
-              </PagerView>
-              {/* Dots indicator */}
-              {images.length > 1 && (
-                <View style={styles.dotsContainer}>
-                  {images.map((_, idx) => (
-                    <View
-                      key={`dot-${idx}`}
-                      style={[
-                        styles.dot,
-                        { backgroundColor: activeIndex === idx ? "#DB8ACD" : '#00000080' },
-                      ]}
-                    />
-                  ))}
-                </View>
-              )}
-            </View>
-          )}
-
-          {/* Name and Age */}
-          <View style={styles.bottomInfo}>
-            {/* Chat & Favorite */}
-            <View style={styles.iconRow}>
-            <View style={styles.nameRow}>
-            <Text style={styles.name}>
-              {userData?.first_name}, {calculateAge(userData?.date_of_birth)}
-            </Text>
-          </View>
-              <View
-                style={{
-                  flexDirection: "row",
-                  justifyContent: "flex-end",
-                  gap: 20,
-                  width: "100%",
-                }}
-              >
-                <TouchableOpacity
-                  // style={styles.favoriteIcon}
-                  onPress={() => handleGiveSuperLike(userData?._id)}
-                >
-                  <FastImage
-                    source={superLikeIcon}
-                    resizeMode="contain"
-                    style={{ width: 40, height: 40 }}
-                  />
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => handleSwipeRight(userData?._id)}
-                >
-                  <FastImage
-                    source={likeIcon}
-                    resizeMode="contain"
-                    style={{ width: 40, height: 40 }}
-                  />
-                </TouchableOpacity>
               </View>
             </View>
-          </View>
-        </View>
-        <View style={{marginVertical: 20}}>
-          <AppText color={BLACK} type={SIXTEEN} weight={Poppins_BOLD}>Location</AppText>
-          <AppText style={{color: "#000000B2"}} type={TWELVE}>{userData?.location?.city}</AppText>
-        </View>
-        {userData?.user_bio && (
-          <View
-            style={{
-              marginTop: 20,
-              alignItems: "center",
-              paddingHorizontal: 50,
-            }}
-          >
-            <AppText>My Greatest Strength</AppText>
-            <AppText
-              type={EIGHTEEN}
-              weight={Poppins_BOLD}
-              style={{ textAlign: "center", marginVertical: 10 }}
-            >
-              {userData?.user_bio}
-            </AppText>
-          </View>
-        )}
+          )}
 
-        <View
-          style={{
-            flexDirection: "row",
-            justifyContent: "space-evenly",
-            marginVertical: 15,
-          }}
-        >
-          <View style={styles.detailBox}>
-            <FastImage
-              source={birthdayIcon}
-              resizeMode="contain"
-              style={{ width: 20, height: 20 }}
-            />
-            <AppText style={{ color: "#666666" }}>
-              {calculateAge(userData?.date_of_birth)}
-            </AppText>
-          </View>
-          <View style={styles.detailBox}>
-            <FastImage
-              source={genderIcon}
-              resizeMode="contain"
-              style={{ width: 20, height: 20 }}
-            />
-            <AppText style={{ color: "#666666" }}>{userData?.gender}</AppText>
-          </View>
-          <View style={styles.detailBox}>
-            <FastImage
-              source={scaleIcon}
-              resizeMode="contain"
-              style={{ width: 20, height: 20 }}
-            />
-            <AppText style={{ color: "#666666" }}>
-              {userData?.user_height}
-            </AppText>
-          </View>
-          <View style={styles.detailBox}>
-            <FastImage
-              source={magnetIcon}
-              resizeMode="contain"
-              style={{ width: 20, height: 20 }}
-            />
-            <AppText style={{ color: "#666666" }}>
-              {beforeDelims(userData?.sexualOrientation)}
-            </AppText>
-          </View>
-        </View>
-        <View
-          style={{
-            flexDirection: "row",
-            justifyContent: "space-evenly",
-            marginVertical: 10,
-          }}
-        >
-          {userData?.drug_habits && (
-            <View style={styles.detailBox}>
+          {hero && (
+            <View style={styles.sectionCard}>
               <FastImage
-                source={medicineIcon}
-                resizeMode="contain"
-                style={{ width: 20, height: 20 }}
+                source={{ uri: hero }}
+                style={styles.heroImage}
+                resizeMode={FastImage.resizeMode.cover}
               />
-              <AppText style={{ color: "#666666" }}>
-                {beforeDelims(userData?.drug_habits)}
-              </AppText>
             </View>
           )}
 
-          {userData?.smoke_habit && (
-            <View style={styles.detailBox}>
-              <FastImage
-                source={smokeIcon}
-                resizeMode="contain"
-                style={{ width: 20, height: 20 }}
-              />
-              <AppText style={{ color: "#666666" }}>
-                {beforeDelims(userData?.smoke_habits)}
-              </AppText>
+          {profileFacts.length > 0 && (
+            <View style={styles.sectionCard}>
+              <Text style={styles.sectionTitle}>More about {primaryText}</Text>
+              {profileFacts.map((item, idx) => (
+                <View key={`${item.label}-${idx}`} style={styles.factRow}>
+                  <FastImage source={item.icon} resizeMode="contain" style={styles.factIcon} />
+                  <Text style={styles.factText}>{item.label}</Text>
+                </View>
+              ))}
             </View>
           )}
-
-          {userData?.drinking_alcohol && (
-            <View style={styles.detailBox}>
-              <FastImage
-                source={drinkIcon}
-                resizeMode="contain"
-                style={{ width: 20, height: 20 }}
-              />
-              <AppText style={{ color: "#666666" }}>
-                {beforeDelims(userData?.drinking_alcohol)}
-              </AppText>
-            </View>
-          )}
-
-          {userData?.smoke_weed && (
-            <View style={styles.detailBox}>
-              <FastImage
-                source={weedIcon}
-                resizeMode="contain"
-                style={{ width: 20, height: 20 }}
-              />
-              <AppText style={{ color: "#666666" }}>
-                {beforeDelims(userData?.smoke_weed)}
-              </AppText>
-            </View>
-          )}
-        </View>
-        <View
-          style={{ marginTop: 5, alignItems: "center", overflow: "hidden" }}
-        >
-          {(() => {
-            const hero = extractUri(userData?.profile_photo) || getValidUri(userData?.profile_photo);
-            return (
-              <FastImage
-                source={hero ? { uri: hero } : defaultUserPic}
-                style={{ width: CARD_WIDTH * 0.9, height: 450, borderRadius: 40 }}
-                resizeMode="cover"
-                onError={(e) => console.log('RN Image hero load error:', hero, e?.nativeEvent)}
-                onLoad={() => console.log('RN Image hero loaded:', hero)}
-              />
-            );
-          })()}
-          <View style={styles.bottomInfo}>
-            <AppText
-              color={WHITE}
-              weight={Poppins_BOLD}
-              type={TWENTY_FOUR}
-              style={{ width: "80%", alignSelf: "center" }}
-            >
-              Get Someone who looks at you like
-            </AppText>
-          </View>
-        </View>
-        <View
-          style={{
-            backgroundColor: "#FFFFFF",
-            marginTop: 10,
-            marginHorizontal: 10,
-            borderRadius: 20,
-            marginBottom: 10,
-          }}
-        >
-          {userData?.religion && (
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 20,
-                borderBottomColor: "#EEEEEE",
-                borderBottomWidth: 1,
-                padding: 10,
-              }}
-            >
-              <FastImage
-                source={religionIcon}
-                resizeMode="contain"
-                style={{ width: 25, height: 25, marginLeft: 20 }}
-                tintColor={colors.black}
-              />
-              <AppText type={THIRTEEN}>{userData?.religion}</AppText>
-            </View>
-          )}
-
-          {userData?.hometown && (
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 20,
-                borderBottomColor: "#EEEEEE",
-                borderBottomWidth: 1,
-                padding: 10,
-              }}
-            >
-              <FastImage
-                source={homeIcon}
-                resizeMode="contain"
-                style={{ width: 25, height: 25, marginLeft: 20 }}
-                tintColor={colors.black}
-              />
-              <AppText type={THIRTEEN}>{userData?.hometown}</AppText>
-            </View>
-          )}
-
-          {userData?.role_at_workplace && (
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 20,
-                borderBottomColor: "#EEEEEE",
-                borderBottomWidth: 1,
-                padding: 10,
-              }}
-            >
-              <FastImage
-                source={professionIcon}
-                resizeMode="contain"
-                style={{ width: 25, height: 25, marginLeft: 20 }}
-                tintColor={colors.black}
-              />
-              <AppText type={THIRTEEN}>{userData?.role_at_workplace}</AppText>
-            </View>
-          )}
-
-          {userData?.ideal_relationship && (
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 20,
-                borderBottomColor: "#EEEEEE",
-                borderBottomWidth: 1,
-                padding: 10,
-              }}
-            >
-              <FastImage
-                source={searchIcon}
-                resizeMode="contain"
-                style={{ width: 20, height: 20, marginLeft: 20 }}
-                tintColor={colors.black}
-              />
-              <AppText type={THIRTEEN}>{userData?.ideal_relationship}</AppText>
-            </View>
-          )}
-
-          {userData?.family_plans && (
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 20,
-                borderBottomColor: "#EEEEEE",
-                borderBottomWidth: 1,
-                padding: 10,
-              }}
-            >
-              <FastImage
-                source={relationshipIcon}
-                resizeMode="contain"
-                style={{ width: 25, height: 25, marginLeft: 20 }}
-                tintColor={colors.black}
-              />
-              <AppText type={THIRTEEN}>{userData?.family_plans}</AppText>
-            </View>
-          )}
-        </View>
+        </ScrollView>
       </KeyBoardAware>
     </AppSafeAreaView>
   );
@@ -572,12 +336,41 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#f6f6f6",
   },
+  scroll: {
+    paddingBottom: 32,
+    paddingHorizontal: 16,
+    gap: 16,
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: 6,
+  },
+  backBtn: {
+    height: 42,
+    width: 42,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 21,
+    backgroundColor: "#ffffff",
+    shadowColor: "#000",
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  backIcon: { width: 18, height: 18, transform: [{ rotateX: "180deg" }, { rotateY: "3rad" }] },
+  logo: { width: 30, height: 30 },
   card: {
     width: CARD_WIDTH,
-    height: CARD_HEIGHT,
-    borderRadius: 20,
+    borderRadius: 24,
     overflow: "hidden",
     alignSelf: "center",
+    backgroundColor: "#fff",
+    shadowColor: "#000",
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 4,
   },
   slide: {
     width: CARD_WIDTH,
@@ -594,112 +387,111 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   dot: {
-    width: 50,
-    height: 10,
-    borderRadius: 10,
-    // backgroundColor: "#DB8ACD",
-    marginHorizontal: 3,
-    borderWidth: 0.2,
-    borderColor: "#FFFFFF33"
+    width: 22,
+    height: 6,
+    borderRadius: 6,
+    backgroundColor: "#DB8ACD",
+    marginHorizontal: 4,
   },
-  tagsRow: {
+  imageOverlay: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  topBadgeRow: {
     position: "absolute",
-    top: 10,
-    left: 15,
+    top: 12,
+    left: 12,
+    right: 12,
     flexDirection: "row",
-    gap: 10,
-    // justifyContent: "space-between",
+    justifyContent: "space-between",
   },
-  tag: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+  badge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: "#30cfd0",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
     borderRadius: 20,
   },
-  tagText: {
-    color: "#fff",
-    fontWeight: "600",
-    fontSize: 12,
+  badgeText: { color: WHITE, fontWeight: "700", fontSize: 12 },
+  badgeMuted: {
+    backgroundColor: "#FFFFFFAA",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
   },
-  bottomInfo: {
+  badgeMutedText: { color: "#1c1c1c", fontWeight: "600", fontSize: 12 },
+  heroFooter: {
     position: "absolute",
-    bottom: 30,
-    left: 15,
-    right: 15,
-  },
-  status: {
-    color: "white",
-    fontSize: 14,
-    marginBottom: 4,
-  },
-  nameRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    position: "absolute",
-    // top: 80,
-    // left: 15,
-    // right: 15,
-  },
-  name: {
-    color: "white",
-    fontSize: 26,
-    fontWeight: "bold",
-  },
-  iconRow: {
-    // position: "absolute",
-    // bottom: -70,
-    // left: 10,
-    // right: 10,
+    bottom: 18,
+    left: 16,
+    right: 16,
     flexDirection: "row",
     justifyContent: "space-between",
-    // paddingHorizontal: 90,
     alignItems: "center",
   },
-  chatIcon: {
-    // backgroundColor: "#2D5EFF",
-    // padding: 12,
-    // borderRadius: 25,
-  },
-  favoriteIcon: {
-    // backgroundColor: "#3DD598",
-    // padding: 12,
-    // borderRadius: 25,
-    bottom: 50,
-    left: 2,
-  },
-  bottomBar: {
-    height: 70,
-    borderTopWidth: 1,
-    borderColor: "#ddd",
-    flexDirection: "row",
-    justifyContent: "space-around",
-    alignItems: "center",
-    backgroundColor: "#fff",
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    // padding: 14,
-    alignItems: "center",
-    marginTop: 20,
-    paddingHorizontal: 20,
-  },
-  likesText: {
-    fontSize: 12,
-    color: "#fff",
-    backgroundColor: "#0146AB",
-    padding: 5,
-    paddingHorizontal: 10,
-    borderRadius: 15,
-  },
-  backButton: { fontSize: 30 },
-  menuButton: { fontSize: 30 },
-  detailBox: {
+  name: { color: WHITE, fontSize: 26, fontWeight: "700" },
+  subLabel: { color: "#FFFFFFCC", marginTop: 4, fontSize: 13 },
+  actionRow: { flexDirection: "row", gap: 10 },
+  actionBtn: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     backgroundColor: "#FFFFFF",
+    alignItems: "center",
     justifyContent: "center",
-    width: "20%",
-    height: 60,
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+    elevation: 3,
+  },
+  actionIcon: { width: 28, height: 28 },
+  sectionCard: {
+    backgroundColor: "#ffffff",
+    borderRadius: 16,
+    padding: 16,
+    shadowColor: "#000",
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#1c1c1c",
+    marginBottom: 8,
+  },
+  bodyText: { color: "#333", lineHeight: 20, fontSize: 14 },
+  infoGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 10,
+  },
+  infoChip: {
+    flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    borderRadius: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    backgroundColor: "#F7F7FA",
+    borderRadius: 12,
+    flexBasis: "48%",
   },
+  infoIcon: { width: 18, height: 18 },
+  infoText: { color: "#1c1c1c", fontSize: 13, fontWeight: "600" },
+  heroImage: {
+    width: "100%",
+    height: 280,
+    borderRadius: 14,
+  },
+  factRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0",
+  },
+  factIcon: { width: 20, height: 20 },
+  factText: { color: "#222", fontSize: 14, fontWeight: "600" },
 });

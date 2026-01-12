@@ -98,17 +98,41 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        release {
+            if (project.hasProperty('BLINK_RELEASE_STORE_FILE')) {
+                def keystoreFile = file(BLINK_RELEASE_STORE_FILE)
+                if (keystoreFile.exists()) {
+                    storeFile keystoreFile
+                    storePassword BLINK_RELEASE_STORE_PASSWORD
+                    keyAlias BLINK_RELEASE_KEY_ALIAS
+                    keyPassword BLINK_RELEASE_KEY_PASSWORD
+                } else {
+                    println "WARNING: Release keystore file not found at ${BLINK_RELEASE_STORE_FILE}. Using debug keystore for release build."
+                    storeFile file('debug.keystore')
+                    storePassword 'android'
+                    keyAlias 'androiddebugkey'
+                    keyPassword 'android'
+                }
+            } else {
+                println "WARNING: Release keystore properties not set. Using debug keystore for release build."
+                storeFile file('debug.keystore')
+                storePassword 'android'
+                keyAlias 'androiddebugkey'
+                keyPassword 'android'
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
             minifyEnabled enableProguardInReleaseBuilds
-            proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+            shrinkResources enableProguardInReleaseBuilds
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+            // Optimize release builds
+            debuggable false
         }
     }
 }

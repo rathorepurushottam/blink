@@ -12,13 +12,7 @@ import {
 } from "react-native";
 import { colors } from "../theme/color";
 import NavigationService from "../navigation/NavigationService";
-import {
-  backAppIcons,
-  backIcons,
-  callingIcon,
-  sendIcon,
-  videoCallIcon,
-} from "../helper/images";
+import { backAppIcons, sendIcon } from "../helper/images";
 import FastImage from "react-native-fast-image";
 import { useDispatch, useSelector } from "react-redux";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -82,45 +76,36 @@ export default function Chat({ route }) {
 
   // Debug messages state changes
   useEffect(() => {
-    console.log("🔌 Chat - Messages state updated:", messages.length, "messages");
-    console.log("🔌 Chat - Latest message:", messages[messages.length - 1]);
     // Wait slightly longer to ensure SectionList has re-grouped and laid out
     const t = setTimeout(() => InteractionManager.runAfterInteractions(scrollToBottom), 150);
     return () => clearTimeout(t);
   }, [messages]);
 
   useEffect(() => {
-    console.log("🔌 Chat - Socket status:", socket ? "✅ Present" : "❌ Missing", "Connected:", isConnected);
-    
     if (!socket) {
-      console.log("❌ Chat - No socket available, attempting reconnection");
       connect?.();
       return;
     }
-  
+
     const handleMessage = (msg) => {
-      console.log(msg, "receive_message");
       dispatch(addMessage(msg));
     };
-  
-    console.log("🔌 Chat - Setting up message listener");
+
     socket.on("receive_message", handleMessage);
-  
+
     return () => {
-      console.log("🔌 Chat - Cleaning up message listener");
       socket.off("receive_message", handleMessage);
     };
   }, [socket, isConnected]);
 
   const sendMessage = () => {
     if (!input.trim()) return;
-    
+
     if (!socket) {
-      console.log("❌ Chat - Cannot send message: socket not available. Attempting reconnect...");
       connect?.();
       return;
     }
-    
+
     const newMsg = {
       _id: `temp_${Date.now()}`, // Add temporary ID for local display
       message: input,
@@ -130,11 +115,8 @@ export default function Chat({ route }) {
       timestamp: new Date().toISOString(),
       isLocal: true, // Mark as local message
     };
-    
-    console.log("🔌 Chat - Sending message:", newMsg);
-    console.log("🔌 Chat - Current messages before dispatch:", messages.length);
+
     dispatch(addMessage(newMsg));
-    console.log("🔌 Chat - Message dispatched, checking state update...");
     socket.emit("send_message", newMsg);
 
     setInput("");
@@ -145,7 +127,6 @@ export default function Chat({ route }) {
   };
 
   const groupMessagesByDate = (messages) => {
-    console.log("🔌 Chat - groupMessagesByDate called with:", messages.length, "messages");
     const groups = new Map();
 
     messages.forEach((msg) => {
@@ -183,7 +164,6 @@ export default function Chat({ route }) {
 
   const renderMessage = ({ item }) => {
     const isSelf = item.sender === userProfile?._id;
-    console.log(isSelf, "isSelf");
     return (
       <View
         style={[
@@ -191,8 +171,22 @@ export default function Chat({ route }) {
           isSelf ? styles.sentContainer : styles.receivedContainer,
         ]}
       >
-        <Text style={styles.messageText}>{item.message || item.content}</Text>
-        <Text style={styles.timeText}>{moment(item?.createdAt).fromNow()}</Text>
+        <Text
+          style={[
+            styles.messageText,
+            isSelf ? styles.messageTextSent : styles.messageTextReceived,
+          ]}
+        >
+          {item.message || item.content}
+        </Text>
+        <Text
+          style={[
+            styles.timeText,
+            isSelf ? styles.timeTextSent : styles.timeTextReceived,
+          ]}
+        >
+          {moment(item?.createdAt || item?.timestamp).format("hh:mm A")}
+        </Text>
       </View>
     );
   };
@@ -201,43 +195,25 @@ export default function Chat({ route }) {
     <AppSafeAreaView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <TouchableOpacity
-            style={styles.backBtn}
-            onPress={() => NavigationService.goBack()}
-          >
-            <FastImage
-              source={backAppIcons}
-              resizeMode="contain"
-              style={styles.backIcon}
-            />
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => setShowImageModal(!showImageModal)}>
-            <FastImage
-              source={{ uri: item?.recipient?.profile_photo }}
-              style={styles.avatar}
-              resizeMode="contain"
-            />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={() => handlePublicProfile(item?.recipient?._id)}
-          >
+        <TouchableOpacity style={styles.backBtn} onPress={() => NavigationService.goBack()}>
+          <FastImage source={backAppIcons} resizeMode="contain" style={styles.backIcon} />
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.headerCenter} onPress={() => handlePublicProfile(item?.recipient?._id)}>
+          <FastImage source={{ uri: item?.recipient?.profile_photo }} style={styles.avatar} resizeMode="cover" />
+          <View style={styles.headerTextBlock}>
             <Text style={styles.name}>
               {item?.recipient?.first_name} {item?.recipient?.last_name}
             </Text>
-            <Text style={styles.status}>● Online</Text>
-          </TouchableOpacity>
-        </View>
+            <View style={styles.statusRow}>
+              <View style={styles.dotOnline} />
+              <Text style={styles.status}>Online</Text>
+            </View>
+          </View>
+        </TouchableOpacity>
+        <View style={{ width: 40 }} />
       </View>
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: "#FFFFFF",
-          margin: 20,
-          borderRadius: 15,
-        }}
-      >
+
+      <View style={styles.chatCard}>
         {/* Messages */}
         {messages?.length > 0 ? (
           <SectionList
@@ -246,21 +222,17 @@ export default function Chat({ route }) {
             keyExtractor={(msg) => msg._id?.toString()}
             renderItem={renderMessage}
             renderSectionHeader={({ section: { title } }) => (
-              <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12}}>
-              <View style={{borderWidth: 0.5, borderColor: "#E8E6EA", width: '35%'}}>
-                </View>
+              <View style={styles.dateHeaderWrapper}>
+                <View style={styles.dateLine} />
                 <Text style={styles.dateHeaderText}>{title}</Text>
-                <View style={{borderWidth: 0.5, borderColor: "#E8E6EA", width: '35%'}}>
-                </View>
-                </View>
-             
+                <View style={styles.dateLine} />
+              </View>
             )}
             contentContainerStyle={styles.messagesList}
             windowSize={10}
             initialNumToRender={20}
             onContentSizeChange={() => InteractionManager.runAfterInteractions(scrollToBottom)}
-            onScrollToIndexFailed={({ index, highestMeasuredFrameIndex }) => {
-              // Retry after allowing more items to render/measure
+            onScrollToIndexFailed={() => {
               setTimeout(() => {
                 scrollToBottom();
               }, 120);
@@ -269,47 +241,26 @@ export default function Chat({ route }) {
             extraData={messages}
           />
         ) : (
-          <View
-            style={{ justifyContent: "center", alignItems: "center", flex: 1 }}
-          >
+          <View style={styles.emptyState}>
             <AppText type={FORTEEN}>No messages</AppText>
           </View>
         )}
-
-        {/* {messages?.length > 0 ? (
-          <FlatList
-            data={messages}
-            keyExtractor={(msg) => msg._id?.toString()}
-            renderItem={renderMessage}
-            contentContainerStyle={styles.messagesList}
-            removeClippedSubviews={false}
-            extraData={messages}
-          />
-        ) : (
-          <View
-            style={{ justifyContent: "center", alignItems: "center", flex: 1 }}
-          >
-            <AppText type={FORTEEN}>No messages</AppText>
-          </View>
-        )} */}
-
-        {/* Input */}
       </View>
-      <View style={styles.inputRow}>
-        <TextInput
-          value={input}
-          onChangeText={setInput}
-          placeholder="Enter your message"
-          placeholderTextColor="#686868"
-          style={styles.input}
-        />
-        <TouchableOpacity style={styles.sendButton} onPress={sendMessage}>
-          <FastImage
-            source={sendIcon}
-            resizeMode="contain"
-            style={{ width: 44, height: 44 }}
+
+      {/* Input */}
+      <View style={styles.inputWrapper}>
+        <View style={styles.inputRow}>
+          <TextInput
+            value={input}
+            onChangeText={setInput}
+            placeholder="Enter your message"
+            placeholderTextColor="#8A8A8A"
+            style={styles.input}
           />
-        </TouchableOpacity>
+          <TouchableOpacity style={styles.sendButton} onPress={sendMessage}>
+            <FastImage source={sendIcon} resizeMode="contain" style={styles.sendIcon} />
+          </TouchableOpacity>
+        </View>
       </View>
       <ProfilePictureModal
         visible={showImageModal}
@@ -321,79 +272,123 @@ export default function Chat({ route }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1},
+  container: { flex: 1, backgroundColor: "#f5f5f8" },
   header: {
     flexDirection: "row",
     alignItems: "center",
-    padding: 15,
-    justifyContent: "flex-start",
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    justifyContent: "space-between",
   },
   backBtn: {
-    width: 30,
-    height: 30,
-    // backgroundColor: colors.white,
-    borderRadius: 50,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     alignItems: "center",
     justifyContent: "center",
-    // margin: 20,
+    backgroundColor: "#fff",
+    shadowColor: "#000",
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 3,
   },
   backIcon: {
-    width: 20,
-    height: 20,
+    width: 18,
+    height: 18,
+    tintColor: colors.black,
   },
-  avatar: { width: 40, height: 40, borderRadius: 20, marginHorizontal: 10 },
-  name: { fontSize: 16, fontWeight: "600", color: "#151515" },
-  status: { fontSize: 12, color: "green" },
-  messagesList: { padding: 10 },
+  headerCenter: { flexDirection: "row", alignItems: "center", flex: 1, marginLeft: 12 },
+  avatar: { width: 44, height: 44, borderRadius: 22, marginRight: 12, backgroundColor: "#ddd" },
+  headerTextBlock: { flex: 1 },
+  name: { fontSize: 16, fontWeight: "700", color: "#0f172a" },
+  statusRow: { flexDirection: "row", alignItems: "center", marginTop: 2, gap: 6 },
+  dotOnline: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#34d399" },
+  status: { fontSize: 12, color: "#6b7280" },
+  chatCard: {
+    flex: 1,
+    backgroundColor: "#ffffff",
+    marginHorizontal: 12,
+    marginTop: 6,
+    borderRadius: 16,
+    paddingVertical: 8,
+    shadowColor: "#000",
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  messagesList: { paddingHorizontal: 12, paddingBottom: 12 },
+  dateHeaderWrapper: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 8,
+    marginVertical: 12,
+  },
+  dateLine: { flex: 1, height: 1, backgroundColor: "#E8E6EA" },
+  dateHeaderText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#8c8c8c",
+    marginHorizontal: 10,
+  },
   messageContainer: {
-    maxWidth: "80%",
-    padding: 10,
-    borderRadius: 12,
-    marginVertical: 4,
+    maxWidth: "82%",
+    padding: 12,
+    borderRadius: 16,
+    marginVertical: 6,
+    shadowColor: "#000",
+    shadowOpacity: 0.03,
+    shadowRadius: 3,
+    elevation: 1,
   },
   sentContainer: {
-    backgroundColor: "#FFDDF9",
+    backgroundColor: "#471749",
     alignSelf: "flex-end",
   },
   receivedContainer: {
-    backgroundColor: "#FAEAF7",
+    backgroundColor: "#f3f3f5",
     alignSelf: "flex-start",
   },
-  messageText: { fontSize: 14, color: "#000" },
-  timeText: { fontSize: 10, color: "#000", marginTop: 4, textAlign: "right" },
+  messageText: { fontSize: 14 },
+  messageTextSent: { color: "#ffffff" },
+  messageTextReceived: { color: "#0f172a" },
+  timeText: { fontSize: 11, marginTop: 6, textAlign: "right" },
+  timeTextSent: { color: "rgba(255,255,255,0.8)" },
+  timeTextReceived: { color: "#6b7280" },
+  inputWrapper: {
+    paddingHorizontal: 10,
+    paddingBottom: 16,
+    paddingTop: 6,
+    backgroundColor: "transparent",
+  },
   inputRow: {
     flexDirection: "row",
     alignItems: "center",
-    padding: 8,
-    justifyContent: "space-around",
-    marginBottom: 10,
+    backgroundColor: "#ffffff",
+    borderRadius: 16,
     paddingHorizontal: 10,
+    paddingVertical: 6,
+    shadowColor: "#000",
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 4,
   },
   input: {
-    backgroundColor: "#fff",
-    borderRadius: 20,
-    paddingHorizontal: 15,
-    paddingVertical: 12,
+    flex: 1,
+    backgroundColor: "#ffffff",
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     fontSize: 14,
-    marginRight: 8,
-    width: "80%",
-    color: '#000'
+    color: "#0f172a",
   },
   sendButton: {
+    marginLeft: 10,
     width: 44,
     height: 44,
-  },
-  dateHeader: {
     alignItems: "center",
-    marginVertical: 10,
+    justifyContent: "center",
   },
-  dateHeaderText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#555",
-    // backgroundColor: "#eaeaea",
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    // borderRadius: 12,
-  },
+  sendIcon: { width: 44, height: 44 },
+  emptyState: { justifyContent: "center", alignItems: "center", flex: 1 },
 });

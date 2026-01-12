@@ -15,7 +15,7 @@ class MainActivity : ReactActivity() {
   override fun getMainComponentName(): String = "Blink"
 
   override fun onCreate(savedInstanceState: Bundle?) {
-      super.onCreate(null);
+      super.onCreate(savedInstanceState);
     }
 
   /**

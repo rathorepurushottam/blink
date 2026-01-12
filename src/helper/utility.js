@@ -6,10 +6,10 @@ import Geolocation from "@react-native-community/geolocation";
 import { USER_TOKEN_KEY, LOCAL_PROFILE_KEY } from "./Constants";
 import { appOperation } from "../appOperation";
 
-export const BASE_URL = 'http://103.110.127.91:3322/';
+export const BASE_URL = 'http://207.180.213.153:3322/';
 // export const BASE_URL = 'http://192.168.29.239:3322/';
 
-export const IMAGE_BASE_URL = 'http://103.110.127.91:3322/';
+export const IMAGE_BASE_URL = 'http://207.180.213.153:3322/';
 // export const IMAGE_BASE_URL = 'http://192.168.29.239:3322/';
 
 export const onAppStart = async (store) => {
